@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Админ-панель — m1shLauncher</title>
     <link rel="icon" href="icon.png" type="image/png">
-    <script src="https://gstatic.com"></script>
-    <script src="https://gstatic.com"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body { background: #121216; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
@@ -70,6 +68,16 @@
   const ADMIN_HASH = "82246043f74659024c2832197e6f93310e15b9122026f73e9183f5b1f0f495a1";
   let db = null;
 
+  function loadScript(src) {
+    return new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = res;
+      s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+
   async function sha256(str) {
     if (!window.crypto || !crypto.subtle) return "";
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
@@ -93,38 +101,41 @@
     document.getElementById("hashOut").textContent = h || "Хэш доступен только по HTTPS";
   }
 
-  function startLiveStats() {
-    if (typeof firebase === "undefined") {
-      document.getElementById("dbStatus").textContent = "Ошибка: не загрузился скрипт Firebase (проверь интернет или блокировщик рекламы)";
-      return;
+  async function startLiveStats() {
+    try {
+      const base = "https://" + "https://gstatic.com";
+      await loadScript(base + "firebase-app-compat.js");
+      await loadScript(base + "firebase-database-compat.js");
+
+      const firebaseConfig = {
+        apiKey: "AIzaSyARTvFHerBKaQmUtCRaDEidexEH-hMf_jI",
+        authDomain: "m1shlauncher." + "firebaseapp.com",
+        databaseURL: "https://" + "https://firebaseio.com",
+        projectId: "m1shlauncher",
+        storageBucket: "m1shlauncher." + "firebasestorage.app",
+        messagingSenderId: "365561700737",
+        appId: "1:365561700737:web:9cf91efd216eae05d64880"
+      };
+
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+      document.getElementById("dbStatus").textContent = "Подключено к базе данных • Данные обновляются в реальном времени";
+
+      db.ref("stats/online").on("value", (snap) => {
+        const data = snap.val();
+        document.getElementById("onlineCount").textContent = data ? Object.keys(data).length : 0;
+      });
+
+      db.ref("stats/downloads").on("value", (snap) => {
+        document.getElementById("dlCount").textContent = snap.val() || 0;
+      });
+
+      db.ref("stats/views").on("value", (snap) => {
+        document.getElementById("viewCount").textContent = snap.val() || 0;
+      });
+    } catch (e) {
+      document.getElementById("dbStatus").textContent = "Ошибка загрузки Firebase: " + e.message;
     }
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyARTvFHerBKaQmUtCRaDEidexEH-hMf_jI",
-      authDomain: "https://firebaseapp.com",
-      databaseURL: "https://firebaseio.com",
-      projectId: "m1shlauncher",
-      storageBucket: "m1shlauncher.firebasestorage.app",
-      messagingSenderId: "365561700737",
-      appId: "1:365561700737:web:9cf91efd216eae05d64880"
-    };
-
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    db = firebase.database();
-    document.getElementById("dbStatus").textContent = "Подключено к базе данных • Данные обновляются в реальном времени";
-
-    db.ref("stats/online").on("value", (snap) => {
-      const data = snap.val();
-      document.getElementById("onlineCount").textContent = data ? Object.keys(data).length : 0;
-    });
-
-    db.ref("stats/downloads").on("value", (snap) => {
-      document.getElementById("dlCount").textContent = snap.val() || 0;
-    });
-
-    db.ref("stats/views").on("value", (snap) => {
-      document.getElementById("viewCount").textContent = snap.val() || 0;
-    });
   }
 
   function resetDownloads() {
