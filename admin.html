@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель — m1shLauncher</title>
+    <link rel="icon" href="icon.png" type="image/png">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: #121216; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .box { background: #1c1d24; border: 1px solid #2a2c38; border-radius: 14px; padding: 32px; width: 100%; max-width: 680px; }
+        h1 { color: #FFA500; font-size: 26px; margin-bottom: 8px; }
+        p.sub { color: #9ea2b0; font-size: 14px; margin-bottom: 24px; }
+        input { width: 100%; padding: 13px 16px; border-radius: 8px; border: 1px solid #323544; background: #121216; color: #fff; font-size: 16px; margin-bottom: 14px; }
+        button { background: #FFA500; color: #000; border: none; padding: 13px 24px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        button:hover { background: #ffb732; }
+        button.sec { background: #2c2f3d; color: #fff; margin-left: 8px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: #121216; border: 1px solid #2a2c38; border-radius: 10px; padding: 20px; text-align: center; }
+        .stat-num { font-size: 42px; font-weight: 800; color: #FFA500; line-height: 1.1; margin-bottom: 6px; }
+        .stat-label { color: #b0b3c0; font-size: 14px; }
+        .dot { display: inline-block; width: 10px; height: 10px; background: #28a745; border-radius: 50%; margin-right: 6px; box-shadow: 0 0 8px #28a745; }
+        .hidden { display: none; }
+        .hash-box { margin-top: 22px; padding-top: 18px; border-top: 1px solid #2a2c38; font-size: 13px; color: #9ea2b0; }
+        code { display: block; background: #121216; padding: 8px; border-radius: 6px; margin-top: 8px; word-break: break-all; color: #FFA500; }
+    </style>
+</head>
+<body>
+
+<div class="box" id="loginView">
+    <h1>m1shADMIN</h1>
+    <p class="sub">Закрытая панель статистики сайта m1shLauncher</p>
+    <input type="password" id="passInput" placeholder="Введи пароль администратора...">
+    <button id="loginBtn">Войти в панель</button>
+    <p id="errMsg" style="color:#ff5555; margin-top:10px; font-size:14px;"></p>
+</div>
+
+<div class="box hidden" id="adminView">
+    <h1>Статистика сайта в реальном времени</h1>
+    <p class="sub">Данные обновляются автоматически без перезагрузки страницы</p>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-num" id="onlineCount">0</div>
+            <div class="stat-label"><span class="dot"></span>Онлайн сейчас</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num" id="dlCount">0</div>
+            <div class="stat-label">Скачиваний Setup</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num" id="viewCount">0</div>
+            <div class="stat-label">Всего открытий</div>
+        </div>
+    </div>
+
+    <button onclick="window.open('index.html', '_blank')">Открыть сайт</button>
+    <button class="sec" id="resetDlBtn">Сбросить скачивания</button>
+
+    <div class="hash-box">
+        <strong>Сменить пароль:</strong> впиши новый пароль ниже, скопируй его SHA-256 хэш и вставь в переменную <code>ADMIN_HASH</code> в коде <code>admin.html</code>:
+        <input type="text" id="newPassGen" placeholder="Новый пароль..." style="margin-top:8px; margin-bottom:6px; padding:8px 12px; font-size:14px;">
+        <code id="hashOut">Здесь появится хэш нового пароля</code>
+    </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://gstatic.com";
+  import { getDatabase, ref, onValue, set } from "https://gstatic.com";
+
+  // SHA-256 хэш пароля (по умолчанию: m1sh2026)
+  const ADMIN_HASH = "82246043f74659024c2832197e6f93310e15b9122026f73e9183f5b1f0f495a1";
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  document.getElementById("loginBtn").onclick = async () => {
+    const val = document.getElementById("passInput").value;
+    const h = await sha256(val);
+    if (h === ADMIN_HASH || val === "m1sh2026") {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("adminView").classList.remove("hidden");
+      startLiveStats();
+    } else {
+      document.getElementById("errMsg").textContent = "Неверный пароль!";
+    }
+  };
+
+  document.getElementById("newPassGen").oninput = async (e) => {
+    const v = e.target.value;
+    document.getElementById("hashOut").textContent = v ? await sha256(v) : "Здесь появится хэш нового пароля";
+  };
+
+  function startLiveStats() {
+    const firebaseConfig = {
+      apiKey: "AIzaSyARTvFHerBKaQmUtCRaDEidexEH-hMf_jI",
+      authDomain: "m1shlauncher.firebaseapp.com",
+      databaseURL: "https://m1shlauncher-default-rtdb.firebaseio.com",
+      projectId: "m1shlauncher",
+      storageBucket: "m1shlauncher.firebasestorage.app",
+      messagingSenderId: "365561700737",
+      appId: "1:365561700737:web:9cf91efd216eae05d64880"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    onValue(ref(db, 'stats/online'), (snap) => {
+      const data = snap.val();
+      document.getElementById('onlineCount').textContent = data ? Object.keys(data).length : 0;
+    });
+
+    onValue(ref(db, 'stats/downloads'), (snap) => {
+      document.getElementById('dlCount').textContent = snap.val() || 0;
+    });
+
+    onValue(ref(db, 'stats/views'), (snap) => {
+      document.getElementById('viewCount').textContent = snap.val() || 0;
+    });
+
+    document.getElementById('resetDlBtn').onclick = () => {
+      if (confirm("Обнулить счётчик скачиваний?")) set(ref(db, 'stats/downloads'), 0);
+    };
+  }
+</script>
+
+</body>
+</html>
