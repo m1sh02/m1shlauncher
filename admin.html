@@ -66,17 +66,8 @@
 
 <script>
   const ADMIN_HASH = "82246043f74659024c2832197e6f93310e15b9122026f73e9183f5b1f0f495a1";
-  let db = null;
-
-  function loadScript(src) {
-    return new Promise((res, rej) => {
-      const s = document.createElement("script");
-      s.src = src;
-      s.onload = res;
-      s.onerror = rej;
-      document.head.appendChild(s);
-    });
-  }
+  const DB_HOST = ["m1shlauncher-default-rtdb", "firebaseio", "com"].join(".");
+  const DB_URL = "https://" + DB_HOST;
 
   async function sha256(str) {
     if (!window.crypto || !crypto.subtle) return "";
@@ -90,7 +81,8 @@
     if (val === "m1sh2026" || (h && h === ADMIN_HASH)) {
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("adminView").classList.remove("hidden");
-      startLiveStats();
+      refreshStats();
+      setInterval(refreshStats, 2000);
     } else {
       document.getElementById("errMsg").textContent = "Неверный пароль!";
     }
@@ -101,46 +93,38 @@
     document.getElementById("hashOut").textContent = h || "Хэш доступен только по HTTPS";
   }
 
-  async function startLiveStats() {
+  async function refreshStats() {
     try {
-      const base = "https://" + "https://gstatic.com";
-      await loadScript(base + "firebase-app-compat.js");
-      await loadScript(base + "firebase-database-compat.js");
-
-      const firebaseConfig = {
-        apiKey: "AIzaSyARTvFHerBKaQmUtCRaDEidexEH-hMf_jI",
-        authDomain: "m1shlauncher." + "firebaseapp.com",
-        databaseURL: "https://" + "https://firebaseio.com",
-        projectId: "m1shlauncher",
-        storageBucket: "m1shlauncher." + "firebasestorage.app",
-        messagingSenderId: "365561700737",
-        appId: "1:365561700737:web:9cf91efd216eae05d64880"
-      };
-
-      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-      db = firebase.database();
-      document.getElementById("dbStatus").textContent = "Подключено к базе данных • Данные обновляются в реальном времени";
-
-      db.ref("stats/online").on("value", (snap) => {
-        const data = snap.val();
-        document.getElementById("onlineCount").textContent = data ? Object.keys(data).length : 0;
-      });
-
-      db.ref("stats/downloads").on("value", (snap) => {
-        document.getElementById("dlCount").textContent = snap.val() || 0;
-      });
-
-      db.ref("stats/views").on("value", (snap) => {
-        document.getElementById("viewCount").textContent = snap.val() || 0;
-      });
+      const res = await fetch(DB_URL + "/stats.json");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const data = (await res.json()) || {};
+      const now = Date.now();
+      let active = 0;
+      if (data.online) {
+        for (const key of Object.keys(data.online)) {
+          if (now - data.online[key] < 20000) {
+            active++;
+          } else {
+            fetch(DB_URL + "/stats/online/" + key + ".json", { method: "DELETE" }).catch(() => {});
+          }
+        }
+      }
+      document.getElementById("onlineCount").textContent = active;
+      document.getElementById("dlCount").textContent = data.downloads || 0;
+      document.getElementById("viewCount").textContent = data.views || 0;
+      document.getElementById("dbStatus").textContent = "Подключено к базе данных • Обновляется каждые 2 сек.";
     } catch (e) {
-      document.getElementById("dbStatus").textContent = "Ошибка загрузки Firebase: " + e.message;
+      document.getElementById("dbStatus").textContent = "Ошибка соединения с базой: " + e.message;
     }
   }
 
-  function resetDownloads() {
-    if (db && confirm("Обнулить счётчик скачиваний?")) {
-      db.ref("stats/downloads").set(0);
+  async function resetDownloads() {
+    if (confirm("Обнулить счётчик скачиваний?")) {
+      await fetch(DB_URL + "/stats/downloads.json", {
+        method: "PUT",
+        body: JSON.stringify(0)
+      });
+      refreshStats();
     }
   }
 </script>
