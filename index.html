@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>m1shLauncher by m1shGTA</title>
     <link rel="icon" href="icon.png" type="image/png">
-    <script src="https://gstatic.com"></script>
-    <script src="https://gstatic.com"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body { background-color: #121216; color: #ffffff; line-height: 1.6; }
@@ -78,13 +76,27 @@
 </footer>
 
 <script>
-  if (typeof firebase !== "undefined") {
+  function loadScript(src) {
+    return new Promise((res, rej) => {
+      const s = document.createElement("script");
+      s.src = src;
+      s.onload = res;
+      s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+
+  (async () => {
+    const base = "https://" + "https://gstatic.com";
+    await loadScript(base + "firebase-app-compat.js");
+    await loadScript(base + "firebase-database-compat.js");
+
     const firebaseConfig = {
       apiKey: "AIzaSyARTvFHerBKaQmUtCRaDEidexEH-hMf_jI",
-      authDomain: "https://firebaseapp.com",
-      databaseURL: "https://firebaseio.com",
+      authDomain: "m1shlauncher." + "firebaseapp.com",
+      databaseURL: "https://" + "https://firebaseio.com",
       projectId: "m1shlauncher",
-      storageBucket: "m1shlauncher.firebasestorage.app",
+      storageBucket: "m1shlauncher." + "firebasestorage.app",
       messagingSenderId: "365561700737",
       appId: "1:365561700737:web:9cf91efd216eae05d64880"
     };
@@ -103,7 +115,7 @@
         db.ref("stats/downloads").transaction((cur) => (cur || 0) + 1);
       });
     });
-  }
+  })();
 </script>
 
 </body>
