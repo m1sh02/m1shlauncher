@@ -81,8 +81,8 @@
 
   const firebaseConfig = {
     apiKey: "AIzaSyARTvFHerBKaQmUtCRaDEidexEH-hMf_jI",
-    authDomain: "m1shlauncher.firebaseapp.com",
-    databaseURL: "https://m1shlauncher-default-rtdb.firebaseio.com",
+    authDomain: "https://firebaseapp.com",
+    databaseURL: "https://firebaseio.com",
     projectId: "m1shlauncher",
     storageBucket: "m1shlauncher.firebasestorage.app",
     messagingSenderId: "365561700737",
@@ -92,12 +92,10 @@
   const app = initializeApp(firebaseConfig);
   const db = getDatabase(app);
 
-  // 1. Учёт живого онлайна на сайте
   const sessionRef = push(ref(db, 'stats/online'));
   set(sessionRef, true);
   onDisconnect(sessionRef).remove();
 
-  // 2. Учёт скачиваний и просмотров страницы
   runTransaction(ref(db, 'stats/views'), (cur) => (cur || 0) + 1);
 
   document.querySelectorAll('.track-dl').forEach(btn => {
