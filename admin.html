@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Админ-панель — m1shLauncher</title>
     <link rel="icon" href="icon.png" type="image/png">
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body { background: #121216; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
@@ -30,14 +32,14 @@
 <div class="box" id="loginView">
     <h1>m1shADMIN</h1>
     <p class="sub">Закрытая панель статистики сайта m1shLauncher</p>
-    <input type="password" id="passInput" placeholder="Введи пароль администратора...">
-    <button id="loginBtn">Войти в панель</button>
+    <input type="password" id="passInput" placeholder="Введи пароль администратора..." onkeydown="if(event.key==='Enter') tryLogin()">
+    <button type="button" onclick="tryLogin()">Войти в панель</button>
     <p id="errMsg" style="color:#ff5555; margin-top:10px; font-size:14px;"></p>
 </div>
 
 <div class="box hidden" id="adminView">
     <h1>Статистика сайта в реальном времени</h1>
-    <p class="sub">Данные обновляются автоматически без перезагрузки страницы</p>
+    <p class="sub" id="dbStatus">Подключение к базе данных...</p>
 
     <div class="stats-grid">
         <div class="stat-card">
@@ -54,23 +56,22 @@
         </div>
     </div>
 
-    <button onclick="window.open('index.html', '_blank')">Открыть сайт</button>
-    <button class="sec" id="resetDlBtn">Сбросить скачивания</button>
+    <button type="button" onclick="window.open('index.html', '_blank')">Открыть сайт</button>
+    <button type="button" class="sec" onclick="resetDownloads()">Сбросить скачивания</button>
 
     <div class="hash-box">
-        <strong>Сменить пароль:</strong> впиши новый пароль ниже, скопируй его SHA-256 хэш и вставь в переменную <code>ADMIN_HASH</code> в коде <code>admin.html</code>:
-        <input type="text" id="newPassGen" placeholder="Новый пароль..." style="margin-top:8px; margin-bottom:6px; padding:8px 12px; font-size:14px;">
+        <strong>Сменить пароль:</strong> впиши новый пароль ниже, скопируй его SHA-256 хэш и вставь в <code>ADMIN_HASH</code> в файле <code>admin.html</code>:
+        <input type="text" id="newPassGen" placeholder="Новый пароль..." oninput="genHash(this.value)" style="margin-top:8px; margin-bottom:6px; padding:8px 12px; font-size:14px;">
         <code id="hashOut">Здесь появится хэш нового пароля</code>
     </div>
 </div>
 
-<script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getDatabase, ref, onValue, set } from "https://gstatic.com";
-
+<script>
   const ADMIN_HASH = "82246043f74659024c2832197e6f93310e15b9122026f73e9183f5b1f0f495a1";
+  let db = null;
 
   async function sha256(str) {
+    if (!window.crypto || !crypto.subtle) return "";
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
   }
@@ -78,7 +79,7 @@
   async function tryLogin() {
     const val = document.getElementById("passInput").value;
     const h = await sha256(val);
-    if (h === ADMIN_HASH || val === "m1sh2026") {
+    if (val === "m1sh2026" || (h && h === ADMIN_HASH)) {
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("adminView").classList.remove("hidden");
       startLiveStats();
@@ -87,17 +88,17 @@
     }
   }
 
-  document.getElementById("loginBtn").onclick = tryLogin;
-  document.getElementById("passInput").addEventListener("keydown", (e) => {
-    if (e.key === "Enter") tryLogin();
-  });
-
-  document.getElementById("newPassGen").oninput = async (e) => {
-    const v = e.target.value;
-    document.getElementById("hashOut").textContent = v ? await sha256(v) : "Здесь появится хэш нового пароля";
-  };
+  async function genHash(v) {
+    const h = await sha256(v);
+    document.getElementById("hashOut").textContent = h || "Хэш доступен только по HTTPS";
+  }
 
   function startLiveStats() {
+    if (typeof firebase === "undefined") {
+      document.getElementById("dbStatus").textContent = "Ошибка: не загрузился скрипт Firebase (проверь интернет или блокировщик рекламы)";
+      return;
+    }
+
     const firebaseConfig = {
       apiKey: "AIzaSyARTvFHerBKaQmUtCRaDEidexEH-hMf_jI",
       authDomain: "https://firebaseapp.com",
@@ -108,25 +109,28 @@
       appId: "1:365561700737:web:9cf91efd216eae05d64880"
     };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    document.getElementById("dbStatus").textContent = "Подключено к базе данных • Данные обновляются в реальном времени";
 
-    onValue(ref(db, 'stats/online'), (snap) => {
+    db.ref("stats/online").on("value", (snap) => {
       const data = snap.val();
-      document.getElementById('onlineCount').textContent = data ? Object.keys(data).length : 0;
+      document.getElementById("onlineCount").textContent = data ? Object.keys(data).length : 0;
     });
 
-    onValue(ref(db, 'stats/downloads'), (snap) => {
-      document.getElementById('dlCount').textContent = snap.val() || 0;
+    db.ref("stats/downloads").on("value", (snap) => {
+      document.getElementById("dlCount").textContent = snap.val() || 0;
     });
 
-    onValue(ref(db, 'stats/views'), (snap) => {
-      document.getElementById('viewCount').textContent = snap.val() || 0;
+    db.ref("stats/views").on("value", (snap) => {
+      document.getElementById("viewCount").textContent = snap.val() || 0;
     });
+  }
 
-    document.getElementById('resetDlBtn').onclick = () => {
-      if (confirm("Обнулить счётчик скачиваний?")) set(ref(db, 'stats/downloads'), 0);
-    };
+  function resetDownloads() {
+    if (db && confirm("Обнулить счётчик скачиваний?")) {
+      db.ref("stats/downloads").set(0);
+    }
   }
 </script>
 
