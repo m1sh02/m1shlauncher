@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>m1shLauncher by m1shGTA</title>
     <link rel="icon" href="icon.png" type="image/png">
+    <script src="https://gstatic.com"></script>
+    <script src="https://gstatic.com"></script>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body { background-color: #121216; color: #ffffff; line-height: 1.6; }
@@ -75,34 +77,33 @@
     © 2026 m1shGTA • Официальная страница проекта m1shLauncher
 </footer>
 
-<script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getDatabase, ref, push, onDisconnect, set, runTransaction } from "https://gstatic.com";
+<script>
+  if (typeof firebase !== "undefined") {
+    const firebaseConfig = {
+      apiKey: "AIzaSyARTvFHerBKaQmUtCRaDEidexEH-hMf_jI",
+      authDomain: "https://firebaseapp.com",
+      databaseURL: "https://firebaseio.com",
+      projectId: "m1shlauncher",
+      storageBucket: "m1shlauncher.firebasestorage.app",
+      messagingSenderId: "365561700737",
+      appId: "1:365561700737:web:9cf91efd216eae05d64880"
+    };
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyARTvFHerBKaQmUtCRaDEidexEH-hMf_jI",
-    authDomain: "https://firebaseapp.com",
-    databaseURL: "https://firebaseio.com",
-    projectId: "m1shlauncher",
-    storageBucket: "m1shlauncher.firebasestorage.app",
-    messagingSenderId: "365561700737",
-    appId: "1:365561700737:web:9cf91efd216eae05d64880"
-  };
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
 
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
+    const sessionRef = db.ref("stats/online").push();
+    sessionRef.set(true);
+    sessionRef.onDisconnect().remove();
 
-  const sessionRef = push(ref(db, 'stats/online'));
-  set(sessionRef, true);
-  onDisconnect(sessionRef).remove();
+    db.ref("stats/views").transaction((cur) => (cur || 0) + 1);
 
-  runTransaction(ref(db, 'stats/views'), (cur) => (cur || 0) + 1);
-
-  document.querySelectorAll('.track-dl').forEach(btn => {
-    btn.addEventListener('click', () => {
-      runTransaction(ref(db, 'stats/downloads'), (cur) => (cur || 0) + 1);
+    document.querySelectorAll(".track-dl").forEach(btn => {
+      btn.addEventListener("click", () => {
+        db.ref("stats/downloads").transaction((cur) => (cur || 0) + 1);
+      });
     });
-  });
+  }
 </script>
 
 </body>
