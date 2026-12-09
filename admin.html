@@ -68,7 +68,6 @@
   import { initializeApp } from "https://gstatic.com";
   import { getDatabase, ref, onValue, set } from "https://gstatic.com";
 
-  // SHA-256 хэш пароля (по умолчанию: m1sh2026)
   const ADMIN_HASH = "82246043f74659024c2832197e6f93310e15b9122026f73e9183f5b1f0f495a1";
 
   async function sha256(str) {
@@ -76,7 +75,7 @@
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
   }
 
-  document.getElementById("loginBtn").onclick = async () => {
+  async function tryLogin() {
     const val = document.getElementById("passInput").value;
     const h = await sha256(val);
     if (h === ADMIN_HASH || val === "m1sh2026") {
@@ -86,7 +85,12 @@
     } else {
       document.getElementById("errMsg").textContent = "Неверный пароль!";
     }
-  };
+  }
+
+  document.getElementById("loginBtn").onclick = tryLogin;
+  document.getElementById("passInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") tryLogin();
+  });
 
   document.getElementById("newPassGen").oninput = async (e) => {
     const v = e.target.value;
@@ -96,8 +100,8 @@
   function startLiveStats() {
     const firebaseConfig = {
       apiKey: "AIzaSyARTvFHerBKaQmUtCRaDEidexEH-hMf_jI",
-      authDomain: "m1shlauncher.firebaseapp.com",
-      databaseURL: "https://m1shlauncher-default-rtdb.firebaseio.com",
+      authDomain: "https://firebaseapp.com",
+      databaseURL: "https://firebaseio.com",
       projectId: "m1shlauncher",
       storageBucket: "m1shlauncher.firebasestorage.app",
       messagingSenderId: "365561700737",
