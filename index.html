@@ -76,46 +76,46 @@
 </footer>
 
 <script>
-  function loadScript(src) {
-    return new Promise((res, rej) => {
-      const s = document.createElement("script");
-      s.src = src;
-      s.onload = res;
-      s.onerror = rej;
-      document.head.appendChild(s);
-    });
+  const DB_HOST = ["m1shlauncher-default-rtdb", "firebaseio", "com"].join(".");
+  const DB_URL = "https://" + DB_HOST;
+  const sessionId = "u_" + Math.random().toString(36).slice(2) + Date.now();
+
+  async function addCounter(field) {
+    try {
+      const r = await fetch(DB_URL + "/stats/" + field + ".json");
+      const cur = (await r.json()) || 0;
+      await fetch(DB_URL + "/stats/" + field + ".json", {
+        method: "PUT",
+        body: JSON.stringify(cur + 1)
+      });
+    } catch (e) {}
   }
 
-  (async () => {
-    const base = "https://" + "https://gstatic.com";
-    await loadScript(base + "firebase-app-compat.js");
-    await loadScript(base + "firebase-database-compat.js");
+  function pingOnline() {
+    fetch(DB_URL + "/stats/online/" + sessionId + ".json", {
+      method: "PUT",
+      body: JSON.stringify(Date.now()),
+      keepalive: true
+    }).catch(() => {});
+  }
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyARTvFHerBKaQmUtCRaDEidexEH-hMf_jI",
-      authDomain: "m1shlauncher." + "firebaseapp.com",
-      databaseURL: "https://" + "https://firebaseio.com",
-      projectId: "m1shlauncher",
-      storageBucket: "m1shlauncher." + "firebasestorage.app",
-      messagingSenderId: "365561700737",
-      appId: "1:365561700737:web:9cf91efd216eae05d64880"
-    };
+  function leaveOnline() {
+    fetch(DB_URL + "/stats/online/" + sessionId + ".json", {
+      method: "DELETE",
+      keepalive: true
+    }).catch(() => {});
+  }
 
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    const db = firebase.database();
+  pingOnline();
+  setInterval(pingOnline, 8000);
+  window.addEventListener("beforeunload", leaveOnline);
+  window.addEventListener("pagehide", leaveOnline);
 
-    const sessionRef = db.ref("stats/online").push();
-    sessionRef.set(true);
-    sessionRef.onDisconnect().remove();
+  addCounter("views");
 
-    db.ref("stats/views").transaction((cur) => (cur || 0) + 1);
-
-    document.querySelectorAll(".track-dl").forEach(btn => {
-      btn.addEventListener("click", () => {
-        db.ref("stats/downloads").transaction((cur) => (cur || 0) + 1);
-      });
-    });
-  })();
+  document.querySelectorAll(".track-dl").forEach(btn => {
+    btn.addEventListener("click", () => addCounter("downloads"));
+  });
 </script>
 
 </body>
