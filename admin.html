@@ -65,7 +65,7 @@
 </div>
 
 <script>
-  const ADMIN_HASH = "82246043f74659024c2832197e6f93310e15b9122026f73e9183f5b1f0f495a1";
+  const ADMIN_HASH = "0521b0f404868842b0f0d2c13bd7ff341e04f80ec42bc6b476badac5fd6208e5";
   const DB_HOST = ["m1shlauncher-default-rtdb", "firebaseio", "com"].join(".");
   const DB_URL = "https://" + DB_HOST;
 
@@ -78,7 +78,7 @@
   async function tryLogin() {
     const val = document.getElementById("passInput").value;
     const h = await sha256(val);
-    if (val === "m1sh2026" || (h && h === ADMIN_HASH)) {
+    if (h && h === ADMIN_HASH) {
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("adminView").classList.remove("hidden");
       refreshStats();
