@@ -8,7 +8,7 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body { background: #121216; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
-        .box { background: #1c1d24; border: 1px solid #2a2c38; border-radius: 14px; padding: 32px; width: 100%; max-width: 760px; }
+        .box { background: #1c1d24; border: 1px solid #2a2c38; border-radius: 14px; padding: 32px; width: 100%; max-width: 820px; }
         h1 { color: #FFA500; font-size: 26px; margin-bottom: 8px; }
         h2 { color: #FFA500; font-size: 19px; margin: 24px 0 12px; }
         p.sub { color: #9ea2b0; font-size: 14px; margin-bottom: 24px; }
@@ -17,10 +17,10 @@
         button:hover { background: #ffb732; }
         button.sec { background: #2c2f3d; color: #fff; margin-left: 8px; }
         button.del { background: #d93838; color: #fff; padding: 7px 14px; font-size: 13px; }
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
-        .stat-card { background: #121216; border: 1px solid #2a2c38; border-radius: 10px; padding: 18px; text-align: center; }
-        .stat-num { font-size: 38px; font-weight: 800; color: #FFA500; line-height: 1.1; margin-bottom: 6px; }
-        .stat-label { color: #b0b3c0; font-size: 13.5px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 12px; margin-bottom: 20px; }
+        .stat-card { background: #121216; border: 1px solid #2a2c38; border-radius: 10px; padding: 16px; text-align: center; }
+        .stat-num { font-size: 36px; font-weight: 800; color: #FFA500; line-height: 1.1; margin-bottom: 6px; }
+        .stat-label { color: #b0b3c0; font-size: 13px; }
         .dot { display: inline-block; width: 10px; height: 10px; background: #28a745; border-radius: 50%; margin-right: 6px; box-shadow: 0 0 8px #28a745; }
         .hidden { display: none; }
         .cfg-row { display: flex; justify-content: space-between; align-items: center; background: #121216; border: 1px solid #2a2c38; padding: 11px 16px; border-radius: 8px; margin-bottom: 8px; }
@@ -58,6 +58,10 @@
         <div class="stat-card">
             <div class="stat-num" id="usersCount">0</div>
             <div class="stat-label">Аккаунтов</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-num" id="cfgsCount">0</div>
+            <div class="stat-label">Конфигов</div>
         </div>
     </div>
 
@@ -132,6 +136,7 @@
       document.getElementById("dbStatus").textContent = "Подключено к базе данных • Обновляется каждые 2.5 сек.";
 
       const cfgs = root.configs ? Object.entries(root.configs).reverse() : [];
+      document.getElementById("cfgsCount").textContent = cfgs.length;
       const listBox = document.getElementById("adminCfgList");
       if (!cfgs.length) {
         listBox.innerHTML = `<p style="color:#8c90a0; font-size:14px;">Публичных конфигов пока нет.</p>`;
