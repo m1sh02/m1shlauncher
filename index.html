@@ -103,7 +103,7 @@
 </section>
 
 <section id="configs">
-    <h2>Мастерская конфигов (config.ini)</h2>
+    <h2>Мастерская конфигов (m1shLauncher.cfg)</h2>
 
     <div class="cfg-studio">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
@@ -122,13 +122,13 @@
 
         <div style="margin-bottom:10px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
             <label class="btn-sm btn-draft" style="display:inline-block;">
-                Загрузить файл config.ini с ПК
-                <input type="file" id="fileInput" accept=".ini,.txt" style="display:none;" onchange="loadFromFile(event)">
+                Загрузить файл m1shLauncher.cfg с ПК
+                <input type="file" id="fileInput" accept=".cfg,.ini,.txt" style="display:none;" onchange="loadFromFile(event)">
             </label>
             <span style="font-size:13px; color:#8c90a0;">Локальные пути к дискам очищаются автоматически для безопасности</span>
         </div>
 
-        <textarea id="cfgBody" placeholder="Вставь содержимое config.ini или загрузи файл кнопкой выше..."></textarea>
+        <textarea id="cfgBody" placeholder="Вставь содержимое m1shLauncher.cfg или загрузи файл кнопкой выше..."></textarea>
 
         <div class="btn-row">
             <button type="button" class="btn-sm btn-pub" onclick="saveConfig('public')">Опубликовать для всех</button>
@@ -495,11 +495,11 @@
     renderList();
   }
 
-  function downloadIni(title, body) {
+  function downloadCfg(title, body) {
     const blob = new Blob([body], { type: "text/plain;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "config.ini";
+    a.download = "m1shLauncher.cfg";
     a.click();
     URL.revokeObjectURL(a.href);
   }
@@ -551,7 +551,7 @@
       const safeColor = /^#[0-9A-Fa-f]{6}$/.test(item.color) ? item.color : "#FFA500";
       const safeBody = escapeHtml(item.body);
 
-      let actions = `<button type="button" class="btn-sm btn-pub" onclick='downloadIni(${JSON.stringify(item.title)}, ${JSON.stringify(item.body)})'>Скачать config.ini</button>`;
+      let actions = `<button type="button" class="btn-sm btn-pub" onclick='downloadCfg(${JSON.stringify(item.title)}, ${JSON.stringify(item.body)})'>Скачать m1shLauncher.cfg</button>`;
       if (currentTab === "private") {
         actions += ` <button type="button" class="btn-sm btn-draft" onclick="deleteVaultItem('private', '${item.fbKey}')">Удалить</button>`;
       }
