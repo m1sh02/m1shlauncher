@@ -8,19 +8,22 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
         body { background: #121216; color: #fff; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
-        .box { background: #1c1d24; border: 1px solid #2a2c38; border-radius: 14px; padding: 32px; width: 100%; max-width: 680px; }
+        .box { background: #1c1d24; border: 1px solid #2a2c38; border-radius: 14px; padding: 32px; width: 100%; max-width: 760px; }
         h1 { color: #FFA500; font-size: 26px; margin-bottom: 8px; }
+        h2 { color: #FFA500; font-size: 19px; margin: 24px 0 12px; }
         p.sub { color: #9ea2b0; font-size: 14px; margin-bottom: 24px; }
         input { width: 100%; padding: 13px 16px; border-radius: 8px; border: 1px solid #323544; background: #121216; color: #fff; font-size: 16px; margin-bottom: 14px; }
-        button { background: #FFA500; color: #000; border: none; padding: 13px 24px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        button { background: #FFA500; color: #000; border: none; padding: 11px 20px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s; }
         button:hover { background: #ffb732; }
         button.sec { background: #2c2f3d; color: #fff; margin-left: 8px; }
-        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
-        .stat-card { background: #121216; border: 1px solid #2a2c38; border-radius: 10px; padding: 20px; text-align: center; }
-        .stat-num { font-size: 42px; font-weight: 800; color: #FFA500; line-height: 1.1; margin-bottom: 6px; }
-        .stat-label { color: #b0b3c0; font-size: 14px; }
+        button.del { background: #d93838; color: #fff; padding: 7px 14px; font-size: 13px; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 20px; }
+        .stat-card { background: #121216; border: 1px solid #2a2c38; border-radius: 10px; padding: 18px; text-align: center; }
+        .stat-num { font-size: 38px; font-weight: 800; color: #FFA500; line-height: 1.1; margin-bottom: 6px; }
+        .stat-label { color: #b0b3c0; font-size: 13.5px; }
         .dot { display: inline-block; width: 10px; height: 10px; background: #28a745; border-radius: 50%; margin-right: 6px; box-shadow: 0 0 8px #28a745; }
         .hidden { display: none; }
+        .cfg-row { display: flex; justify-content: space-between; align-items: center; background: #121216; border: 1px solid #2a2c38; padding: 11px 16px; border-radius: 8px; margin-bottom: 8px; }
         .hash-box { margin-top: 22px; padding-top: 18px; border-top: 1px solid #2a2c38; font-size: 13px; color: #9ea2b0; }
         code { display: block; background: #121216; padding: 8px; border-radius: 6px; margin-top: 8px; word-break: break-all; color: #FFA500; }
     </style>
@@ -29,14 +32,14 @@
 
 <div class="box" id="loginView">
     <h1>m1shADMIN</h1>
-    <p class="sub">Закрытая панель статистики сайта m1shLauncher</p>
+    <p class="sub">Закрытая панель статистики, аккаунтов и модерации m1shLauncher</p>
     <input type="password" id="passInput" placeholder="Введи пароль администратора..." onkeydown="if(event.key==='Enter') tryLogin()">
     <button type="button" onclick="tryLogin()">Войти в панель</button>
     <p id="errMsg" style="color:#ff5555; margin-top:10px; font-size:14px;"></p>
 </div>
 
 <div class="box hidden" id="adminView">
-    <h1>Статистика сайта в реальном времени</h1>
+    <h1>Панель управления m1shLauncher</h1>
     <p class="sub" id="dbStatus">Подключение к базе данных...</p>
 
     <div class="stats-grid">
@@ -52,18 +55,27 @@
             <div class="stat-num" id="viewCount">0</div>
             <div class="stat-label">Всего открытий</div>
         </div>
+        <div class="stat-card">
+            <div class="stat-num" id="usersCount">0</div>
+            <div class="stat-label">Аккаунтов</div>
+        </div>
     </div>
 
     <button type="button" onclick="window.open('index.html', '_blank')">Открыть сайт</button>
     <button type="button" class="sec" onclick="resetDownloads()">Сбросить скачивания</button>
 
+    <h2>Опубликованные конфиги (модерация)</h2>
+    <div id="adminCfgList"><p style="color:#8c90a0; font-size:14px;">Загрузка...</p></div>
+
+    <h2>Зарегистрированные аккаунты</h2>
+    <div id="adminUserList"><p style="color:#8c90a0; font-size:14px;">Загрузка...</p></div>
+
     <div class="hash-box">
-        <strong>Сменить пароль:</strong> впиши новый пароль ниже, скопируй его SHA-256 хэш и вставь в <code>ADMIN_HASH</code> в файле <code>admin.html</code>:
+        <strong>Сменить пароль админа:</strong> впиши новый пароль ниже, скопируй его SHA-256 хэш и вставь в <code>ADMIN_HASH</code>:
         <input type="text" id="newPassGen" placeholder="Новый пароль..." oninput="genHash(this.value)" style="margin-top:8px; margin-bottom:6px; padding:8px 12px; font-size:14px;">
         <code id="hashOut">Здесь появится хэш нового пароля</code>
     </div>
 </div>
-
 <script>
   const ADMIN_HASH = "0521b0f404868842b0f0d2c13bd7ff341e04f80ec42bc6b476badac5fd6208e5";
   const DB_HOST = ["m1shlauncher-default-rtdb", "firebaseio", "com"].join(".");
@@ -82,7 +94,7 @@
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("adminView").classList.remove("hidden");
       refreshStats();
-      setInterval(refreshStats, 2000);
+      setInterval(refreshStats, 2500);
     } else {
       document.getElementById("errMsg").textContent = "Неверный пароль!";
     }
@@ -93,11 +105,16 @@
     document.getElementById("hashOut").textContent = h || "Хэш доступен только по HTTPS";
   }
 
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
   async function refreshStats() {
     try {
-      const res = await fetch(DB_URL + "/stats.json");
+      const res = await fetch(DB_URL + "/.json");
       if (!res.ok) throw new Error("HTTP " + res.status);
-      const data = (await res.json()) || {};
+      const root = (await res.json()) || {};
+      const data = root.stats || {};
       const now = Date.now();
       let active = 0;
       if (data.online) {
@@ -112,18 +129,61 @@
       document.getElementById("onlineCount").textContent = active;
       document.getElementById("dlCount").textContent = data.downloads || 0;
       document.getElementById("viewCount").textContent = data.views || 0;
-      document.getElementById("dbStatus").textContent = "Подключено к базе данных • Обновляется каждые 2 сек.";
+      document.getElementById("dbStatus").textContent = "Подключено к базе данных • Обновляется каждые 2.5 сек.";
+
+      const cfgs = root.configs ? Object.entries(root.configs).reverse() : [];
+      const listBox = document.getElementById("adminCfgList");
+      if (!cfgs.length) {
+        listBox.innerHTML = `<p style="color:#8c90a0; font-size:14px;">Публичных конфигов пока нет.</p>`;
+      } else {
+        listBox.innerHTML = cfgs.map(([key, c]) => `
+          <div class="cfg-row">
+            <div>
+              <strong style="color:${escapeHtml(c.color || '#FFA500')};">●</strong>
+              <strong>${escapeHtml(c.title)}</strong> <span style="color:#8c90a0; font-size:13px;">(${escapeHtml(c.author)})</span>
+            </div>
+            <button type="button" class="del" onclick="deletePublicCfg('${key}')">Удалить</button>
+          </div>
+        `).join("");
+      }
+
+      const users = root.users ? Object.entries(root.users).reverse() : [];
+      document.getElementById("usersCount").textContent = users.length;
+      const userBox = document.getElementById("adminUserList");
+      if (!users.length) {
+        userBox.innerHTML = `<p style="color:#8c90a0; font-size:14px;">Пока никто не зарегистрировался.</p>`;
+      } else {
+        userBox.innerHTML = users.map(([uKey, u]) => `
+          <div class="cfg-row">
+            <div>
+              <strong>👤 ${escapeHtml(u.username)}</strong> <span style="color:#8c90a0; font-size:13px;">(дата: ${escapeHtml(u.created || "")})</span>
+            </div>
+            <button type="button" class="del" onclick="deleteUser('${uKey}')">Удалить аккаунт</button>
+          </div>
+        `).join("");
+      }
     } catch (e) {
       document.getElementById("dbStatus").textContent = "Ошибка соединения с базой: " + e.message;
     }
   }
 
+  async function deletePublicCfg(key) {
+    if (confirm("Удалить этот конфиг из общего доступа?")) {
+      await fetch(DB_URL + "/configs/" + key + ".json", { method: "DELETE" });
+      refreshStats();
+    }
+  }
+
+  async function deleteUser(uKey) {
+    if (confirm("Удалить аккаунт " + uKey + "?")) {
+      await fetch(DB_URL + "/users/" + uKey + ".json", { method: "DELETE" });
+      refreshStats();
+    }
+  }
+
   async function resetDownloads() {
     if (confirm("Обнулить счётчик скачиваний?")) {
-      await fetch(DB_URL + "/stats/downloads.json", {
-        method: "PUT",
-        body: JSON.stringify(0)
-      });
+      await fetch(DB_URL + "/stats/downloads.json", { method: "PUT", body: JSON.stringify(0) });
       refreshStats();
     }
   }
