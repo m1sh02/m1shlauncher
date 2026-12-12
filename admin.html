@@ -13,7 +13,7 @@
         h2 { color: #FFA500; font-size: 19px; margin: 24px 0 12px; }
         p.sub { color: #9ea2b0; font-size: 14px; margin-bottom: 24px; }
         input { width: 100%; padding: 13px 16px; border-radius: 8px; border: 1px solid #323544; background: #121216; color: #fff; font-size: 16px; margin-bottom: 14px; }
-        button { background: #FFA500; color: #000; border: none; padding: 11px 20px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        button { background: #FFA500; color: #000; border: none; padding: 11px 20px; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer; }
         button:hover { background: #ffb732; }
         button.sec { background: #2c2f3d; color: #fff; margin-left: 8px; }
         button.del { background: #d93838; color: #fff; padding: 7px 14px; font-size: 13px; }
@@ -21,7 +21,7 @@
         .stat-card { background: #121216; border: 1px solid #2a2c38; border-radius: 10px; padding: 16px; text-align: center; }
         .stat-num { font-size: 36px; font-weight: 800; color: #FFA500; line-height: 1.1; margin-bottom: 6px; }
         .stat-label { color: #b0b3c0; font-size: 13px; }
-        .dot { display: inline-block; width: 10px; height: 10px; background: #28a745; border-radius: 50%; margin-right: 6px; box-shadow: 0 0 8px #28a745; }
+        .dot { display: inline-block; width: 10px; height: 10px; background: #28a745; border-radius: 50%; margin-right: 6px; }
         .hidden { display: none; }
         .cfg-row { display: flex; justify-content: space-between; align-items: center; background: #121216; border: 1px solid #2a2c38; padding: 11px 16px; border-radius: 8px; margin-bottom: 8px; }
     </style>
@@ -32,56 +32,32 @@
     <h1>m1shADMIN</h1>
     <p class="sub">Вход только для проверенных аккаунтов администрации m1shLauncher</p>
     <input type="text" id="loginUser" placeholder="Твой никнейм с сайта (например: m1shGTA)">
-    <input type="password" id="passInput" placeholder="Пароль от твоего аккаунта..." onkeydown="if(event.key==='Enter') tryLogin()">
-    <button type="button" onclick="tryLogin()">Войти в админ-панель</button>
-    <p id="errMsg" style="color:#ff5555; margin-top:10px; font-size:14px;"></p>
+    <input type="password" id="passInput" placeholder="Пароль от твоего аккаунта...">
+    <button type="button" id="btnLogin">Войти в админ-панель</button>
+    <p id="errMsg" style="color:#ff5555; margin-top:12px; font-size:14px; font-weight:600;"></p>
 </div>
 
 <div class="box hidden" id="adminView">
     <h1>Панель управления <span id="adminBadge" style="color:#fff; font-size:16px; font-weight:400;"></span></h1>
     <p class="sub" id="dbStatus">Подключение к базе данных...</p>
-
     <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-num" id="onlineCount">0</div>
-            <div class="stat-label"><span class="dot"></span>Онлайн сейчас</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-num" id="dlCount">0</div>
-            <div class="stat-label">Скачиваний Setup</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-num" id="viewCount">0</div>
-            <div class="stat-label">Всего открытий</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-num" id="usersCount">0</div>
-            <div class="stat-label">Аккаунтов</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-num" id="cfgsCount">0</div>
-            <div class="stat-label">Конфигов</div>
-        </div>
+        <div class="stat-card"><div class="stat-num" id="onlineCount">0</div><div class="stat-label"><span class="dot"></span>Онлайн сейчас</div></div>
+        <div class="stat-card"><div class="stat-num" id="dlCount">0</div><div class="stat-label">Скачиваний Setup</div></div>
+        <div class="stat-card"><div class="stat-num" id="viewCount">0</div><div class="stat-label">Всего открытий</div></div>
+        <div class="stat-card"><div class="stat-num" id="usersCount">0</div><div class="stat-label">Аккаунтов</div></div>
+        <div class="stat-card"><div class="stat-num" id="cfgsCount">0</div><div class="stat-label">Конфигов</div></div>
     </div>
-
     <button type="button" onclick="window.open('index.html', '_blank')">Открыть сайт</button>
     <button type="button" class="sec" onclick="resetDownloads()">Сбросить скачивания</button>
-
-    <h2>Опубликованные конфиги (модерация)</h2>
-    <div id="adminCfgList"><p style="color:#8c90a0; font-size:14px;">Загрузка...</p></div>
-
+    <h2>Опубликованные конфиги</h2>
+    <div id="adminCfgList"></div>
     <h2>Зарегистрированные аккаунты</h2>
-    <div id="adminUserList"><p style="color:#8c90a0; font-size:14px;">Загрузка...</p></div>
+    <div id="adminUserList"></div>
 </div>
-<script>
-  const ADMIN_ACCOUNTS = [
-    "m1shgta",
-    "artem_sharov"
-    "demid_kucherevskiy"
-  ];
 
-  const DB_HOST = ["m1shlauncher-default-rtdb", "firebaseio", "com"].join(".");
-  const DB_URL = "https://" + DB_HOST;
+<script>
+  const ADMIN_ACCOUNTS = ["m1shgta", "artem_sharov", "demid_kucherevskiy"];
+  const DB_URL = "https://" + ["m1shlauncher-default-rtdb", "firebaseio", "com"].join(".");
 
   async function sha256(str) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("m1sh_salt_" + str));
@@ -92,32 +68,23 @@
     const rawUser = document.getElementById("loginUser").value.trim();
     const pass = document.getElementById("passInput").value;
     const errEl = document.getElementById("errMsg");
+    errEl.style.color = "#ff5555";
 
-    if (!rawUser || !pass) {
-      errEl.textContent = "Введи логин и пароль от своего аккаунта!";
-      return;
-    }
-
+    if (!rawUser || !pass) { errEl.textContent = "Введи логин и пароль от своего аккаунта!"; return; }
     const userKey = rawUser.toLowerCase();
-    if (!ADMIN_ACCOUNTS.includes(userKey)) {
-      errEl.textContent = "Доступ запрещён: этого аккаунта нет в списке администрации!";
-      return;
-    }
+    if (!ADMIN_ACCOUNTS.includes(userKey)) { errEl.textContent = "Доступ запрещён: аккаунта нет в списке админов!"; return; }
 
     errEl.style.color = "#FFA500";
     errEl.textContent = "Проверка аккаунта...";
-
     try {
       const res = await fetch(DB_URL + "/users/" + userKey + ".json");
       const userObj = await res.json();
       const passHash = await sha256(pass);
-
       if (!userObj || userObj.passHash !== passHash) {
         errEl.style.color = "#ff5555";
-        errEl.textContent = "Неверный логин или пароль от аккаунта!";
+        errEl.textContent = "Неверный логин или пароль!";
         return;
       }
-
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("adminView").classList.remove("hidden");
       document.getElementById("adminBadge").textContent = "• Админ: " + userObj.username;
@@ -129,25 +96,24 @@
     }
   }
 
-  function escapeHtml(s) {
+  document.getElementById("btnLogin").addEventListener("click", tryLogin);
+  document.getElementById("passInput").addEventListener("keydown", e => { if (e.key === "Enter") tryLogin(); });
+
+  function esc(s) {
     return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   }
 
   async function refreshStats() {
     try {
       const res = await fetch(DB_URL + "/.json");
-      if (!res.ok) throw new Error("HTTP " + res.status);
       const root = (await res.json()) || {};
       const data = root.stats || {};
       const now = Date.now();
       let active = 0;
       if (data.online) {
-        for (const key of Object.keys(data.online)) {
-          if (now - data.online[key] < 20000) {
-            active++;
-          } else {
-            fetch(DB_URL + "/stats/online/" + key + ".json", { method: "DELETE" }).catch(() => {});
-          }
+        for (const k of Object.keys(data.online)) {
+          if (now - data.online[k] < 20000) active++;
+          else fetch(DB_URL + "/stats/online/" + k + ".json", { method: "DELETE" }).catch(() => {});
         }
       }
       document.getElementById("onlineCount").textContent = active;
@@ -157,69 +123,23 @@
 
       const cfgs = root.configs ? Object.entries(root.configs).reverse() : [];
       document.getElementById("cfgsCount").textContent = cfgs.length;
-      const listBox = document.getElementById("adminCfgList");
-      if (!cfgs.length) {
-        listBox.innerHTML = `<p style="color:#8c90a0; font-size:14px;">Публичных конфигов пока нет.</p>`;
-      } else {
-        listBox.innerHTML = cfgs.map(([key, c]) => `
-          <div class="cfg-row">
-            <div>
-              <strong style="color:${escapeHtml(c.color || '#FFA500')};">●</strong>
-              <strong>${escapeHtml(c.title)}</strong> <span style="color:#8c90a0; font-size:13px;">(${escapeHtml(c.author)})</span>
-            </div>
-            <button type="button" class="del" onclick="deletePublicCfg('${key}')">Удалить</button>
-          </div>
-        `).join("");
-      }
+      document.getElementById("adminCfgList").innerHTML = cfgs.length ? cfgs.map(([k, c]) =>
+        `<div class="cfg-row"><div><strong style="color:${esc(c.color || '#FFA500')};">●</strong> <strong>${esc(c.title)}</strong> (${esc(c.author)})</div><button type="button" class="del" onclick="delCfg('${k}')">Удалить</button></div>`
+      ).join("") : `<p style="color:#8c90a0;font-size:14px;">Публичных конфигов нет.</p>`;
 
       const users = root.users ? Object.entries(root.users).reverse() : [];
       document.getElementById("usersCount").textContent = users.length;
-      const userBox = document.getElementById("adminUserList");
-      if (!users.length) {
-        userBox.innerHTML = `<p style="color:#8c90a0; font-size:14px;">Пока никто не зарегистрировался.</p>`;
-      } else {
-        userBox.innerHTML = users.map(([uKey, u]) => {
-          const isAdmin = ADMIN_ACCOUNTS.includes(uKey) ? ` <span style="color:#FFA500; font-size:12px;">[АДМИН]</span>` : "";
-          return `
-            <div class="cfg-row">
-              <div>
-                <strong>👤 ${escapeHtml(u.username)}</strong>${isAdmin} <span style="color:#8c90a0; font-size:13px;">(дата: ${escapeHtml(u.created || "")})</span>
-              </div>
-              <button type="button" class="del" onclick="deleteUser('${uKey}')">Удалить аккаунт</button>
-            </div>
-          `;
-        }).join("");
-      }
+      document.getElementById("adminUserList").innerHTML = users.length ? users.map(([u, d]) =>
+        `<div class="cfg-row"><div><strong>👤 ${esc(d.username)}</strong>${ADMIN_ACCOUNTS.includes(u) ? ' <span style="color:#FFA500;">[АДМИН]</span>' : ''}</div><button type="button" class="del" onclick="delUser('${u}')">Удалить</button></div>`
+      ).join("") : `<p style="color:#8c90a0;font-size:14px;">Аккаунтов нет.</p>`;
     } catch (e) {
-      document.getElementById("dbStatus").textContent = "Ошибка соединения с базой: " + e.message;
+      document.getElementById("dbStatus").textContent = "Ошибка базы: " + e.message;
     }
   }
 
-  async function deletePublicCfg(key) {
-    if (confirm("Удалить этот конфиг из общего доступа?")) {
-      await fetch(DB_URL + "/configs/" + key + ".json", { method: "DELETE" });
-      refreshStats();
-    }
-  }
-
-  async function deleteUser(uKey) {
-    if (ADMIN_ACCOUNTS.includes(uKey)) {
-      alert("Нельзя удалить аккаунт из белого списка администрации!");
-      return;
-    }
-    if (confirm("Удалить аккаунт " + uKey + "?")) {
-      await fetch(DB_URL + "/users/" + uKey + ".json", { method: "DELETE" });
-      refreshStats();
-    }
-  }
-
-  async function resetDownloads() {
-    if (confirm("Обнулить счётчик скачиваний?")) {
-      await fetch(DB_URL + "/stats/downloads.json", { method: "PUT", body: JSON.stringify(0) });
-      refreshStats();
-    }
-  }
+  async function delCfg(k) { if (confirm("Удалить конфиг?")) { await fetch(DB_URL + "/configs/" + k + ".json", { method: "DELETE" }); refreshStats(); } }
+  async function delUser(u) { if (ADMIN_ACCOUNTS.includes(u)) return alert("Нельзя удалить админа!"); if (confirm("Удалить аккаунт?")) { await fetch(DB_URL + "/users/" + u + ".json", { method: "DELETE" }); refreshStats(); } }
+  async function resetDownloads() { if (confirm("Сбросить скачивания?")) { await fetch(DB_URL + "/stats/downloads.json", { method: "PUT", body: "0" }); refreshStats(); } }
 </script>
-
 </body>
 </html>
