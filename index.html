@@ -14,23 +14,23 @@
         nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
         nav a { color: #cccccc; text-decoration: none; font-weight: 600; transition: 0.2s; }
         nav a:hover { color: #FFA500; }
-        .auth-pill { background: #262834; border: 1px solid #3a3d4f; color: #fff; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; }
+        .auth-pill { background: #262834; border: 1px solid #3a3d4f; color: #fff; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; }
         .auth-pill:hover { border-color: #FFA500; color: #FFA500; }
         .hero { text-align: center; padding: 70px 8% 60px; background: radial-gradient(circle at top, #1f222e 0%, #121216 70%); }
         .hero h1 { font-size: 44px; margin-bottom: 15px; }
         .hero h1 span { color: #FFA500; }
         .hero p { font-size: 18px; color: #b0b3c0; max-width: 680px; margin: 0 auto 34px; }
-        .btn-download { display: inline-block; background: #FFA500; color: #000000; font-size: 18px; font-weight: 700; padding: 15px 40px; border-radius: 10px; text-decoration: none; box-shadow: 0 6px 20px rgba(255, 165, 0, 0.3); transition: 0.2s; cursor: pointer; border: none; }
+        .btn-download { display: inline-block; background: #FFA500; color: #000; font-size: 18px; font-weight: 700; padding: 15px 40px; border-radius: 10px; text-decoration: none; box-shadow: 0 6px 20px rgba(255, 165, 0, 0.3); cursor: pointer; border: none; }
         .btn-download:hover { background: #ffb732; transform: translateY(-2px); }
         .smartscreen-note { max-width: 580px; margin: 20px auto 0; padding: 12px 18px; background: rgba(255, 165, 0, 0.08); border: 1px solid rgba(255, 165, 0, 0.25); border-radius: 8px; color: #cfd2dc; font-size: 13.5px; }
         .smartscreen-note strong { color: #FFA500; }
-        .preview-wrap { max-width: 780px; margin: 38px auto 0; border-radius: 16px; padding: 10px; background: linear-gradient(145deg, #252836, #181920); border: 1px solid #323548; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(255, 165, 0, 0.12); }
+        .preview-wrap { max-width: 780px; margin: 36px auto 0; border-radius: 16px; padding: 10px; background: linear-gradient(145deg, #252836, #181920); border: 1px solid #323548; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65); }
         .preview-wrap img { width: 100%; height: auto; display: block; border-radius: 10px; }
         section { padding: 50px 8%; }
         h2 { font-size: 30px; margin-bottom: 24px; color: #FFA500; }
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
         .card { background: #1c1d24; padding: 22px; border-radius: 12px; border: 1px solid #2a2c38; }
-        .card h3 { font-size: 19px; margin-bottom: 8px; color: #ffffff; }
+        .card h3 { font-size: 19px; margin-bottom: 8px; }
         .card p { color: #aeb2c0; font-size: 14.5px; }
         .tag { display: inline-block; background: #FFA500; color: #000; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 6px; margin-bottom: 10px; }
         .cfg-studio { background: #181920; border: 1px solid #2a2c38; border-radius: 14px; padding: 26px; margin-bottom: 32px; }
@@ -40,11 +40,10 @@
         .color-pick-wrap { display: flex; align-items: center; gap: 12px; background: #121216; border: 1px solid #323544; padding: 8px 14px; border-radius: 8px; }
         input[type="color"] { width: 38px; height: 32px; border: none; background: none; cursor: pointer; }
         .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-        .btn-sm { padding: 10px 18px; border-radius: 8px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; }
+        .btn-sm { padding: 10px 18px; border-radius: 8px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; }
         .btn-pub { background: #FFA500; color: #000; }
         .btn-priv { background: #2d6cdf; color: #fff; }
         .btn-draft { background: #2c2f3d; color: #fff; }
-        .btn-sm:hover { opacity: 0.9; transform: translateY(-1px); }
         .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
         .tab-btn { background: #1c1d24; color: #b0b3c0; border: 1px solid #2a2c38; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
         .tab-btn.active { background: #FFA500; color: #000; border-color: #FFA500; }
@@ -62,16 +61,96 @@
         footer { text-align: center; padding: 30px; background: #181920; color: #777b8c; font-size: 14px; border-top: 1px solid #282a36; margin-top: 40px; }
     </style>
 </head>
-
+<body>
+<header>
+    <div class="logo">m1shLAUNCHER <span>by m1shGTA</span></div>
+    <nav>
+        <a href="#features">Возможности</a>
+        <a href="#configs">Конфиги</a>
+        <a href="m1shLauncher_Setup.exe" class="track-dl" download>Скачать</a>
+        <button type="button" class="auth-pill" id="navAuthBtn" onclick="openAuthModal()">Войти / Регистрация</button>
+    </nav>
+</header>
+<div class="hero">
+    <h1>Все части <span>Grand Theft Auto</span> в одном лаунчере</h1>
+    <p>Лёгкий, быстрый и настраиваемый лаунчер на C# для запуска GTA III, Vice City, San Andreas, GTA IV и GTA V с умным автопоиском игр и RGB-настройкой интерфейса.</p>
+    <a href="m1shLauncher_Setup.exe" class="btn-download track-dl" download>Скачать m1shLauncher (Setup)</a>
+    <div class="smartscreen-note">
+        <strong>Примечание:</strong> при первом запуске Windows SmartScreen может показать предупреждение — нажмите <strong>«Подробнее» → «Выполнить в любом случае»</strong>.
+    </div>
+    <div class="preview-wrap"><img src="screenshot.png" alt="Скриншот интерфейса m1shLauncher"></div>
+</div>
+<section id="features">
+    <h2>Возможности лаунчера</h2>
+    <div class="grid">
+        <div class="card"><span class="tag">Автопоиск</span><h3>Умное сканирование дисков</h3><p>Сам находит установленные GTA III, Vice City, San Andreas, GTA IV и GTA V на всех дисках ПК и сохраняет пути.</p></div>
+        <div class="card"><span class="tag">Кастомизация</span><h3>RGB-круг цвета и сортировка</h3><p>Выбирай любой оттенок оформления через встроенный цветовой круг и меняй порядок игр в списке под себя.</p></div>
+        <div class="card"><span class="tag">Оптимизация</span><h3>Мгновенный запуск без лагов</h3><p>Написан на чистом C# (.NET) без лишней нагрузки на систему — идеально для слабых ноутбуков и игровых ПК.</p></div>
+    </div>
+</section>
+<section id="configs">
+    <h2>Мастерская конфигов (m1shLauncher.cfg)</h2>
+    <div class="cfg-studio">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <h3>Создать или загрузить свой конфиг</h3>
+            <span id="accBadge" style="font-size:13px; color:#9ea2b0;">Войди в аккаунт для облачных приватных конфигов и черновиков</span>
+        </div>
+        <div class="cfg-row">
+            <input type="text" id="cfgTitle" maxlength="36" placeholder="Название конфига (например: Vice Neon)">
+            <input type="text" id="cfgAuthor" maxlength="24" placeholder="Автор (подставится из аккаунта)">
+            <div class="color-pick-wrap">
+                <input type="color" id="cfgColor" value="#FFA500" oninput="syncColorHex()">
+                <span style="font-size:14px; color:#cfd2dc;">Цвет: <strong id="colorLabel">#FFA500</strong></span>
+            </div>
+        </div>
+        <div style="margin-bottom:10px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <label class="btn-sm btn-draft" style="display:inline-block;">Загрузить m1shLauncher.cfg с ПК<input type="file" id="fileInput" accept=".cfg,.ini,.txt" style="display:none;" onchange="loadFromFile(event)"></label>
+            <span style="font-size:13px; color:#8c90a0;">Локальные пути к дискам очищаются автоматически</span>
+        </div>
+        <textarea id="cfgBody" placeholder="Вставь содержимое m1shLauncher.cfg или загрузи файл..."></textarea>
+        <div class="btn-row">
+            <button type="button" class="btn-sm btn-pub" onclick="saveConfig('public')">Опубликовать для всех</button>
+            <button type="button" class="btn-sm btn-priv" onclick="saveConfig('private')">В приватные (только в аккаунт)</button>
+            <button type="button" class="btn-sm btn-draft" onclick="saveConfig('draft')">В черновики</button>
+        </div>
+        <div id="botStatus" class="bot-msg"></div>
+    </div>
+    <div class="tabs">
+        <button type="button" class="tab-btn active" id="tab-public" onclick="switchTab('public')">Публичные конфиги</button>
+        <button type="button" class="tab-btn" id="tab-private" onclick="switchTab('private')">Мои приватные</button>
+        <button type="button" class="tab-btn" id="tab-draft" onclick="switchTab('draft')">Черновики</button>
+    </div>
+    <div class="grid" id="cfgList"></div>
+</section>
+<div class="modal-bg" id="authModal" onclick="if(event.target===this) closeAuthModal()">
+    <div class="modal-card">
+        <div id="authFormView">
+            <h3>Аккаунт m1shLauncher</h3>
+            <p style="color:#9ea2b0; font-size:13.5px; margin-bottom:16px;">Приватные конфиги и черновики сохраняются в твоём профиле.</p>
+            <input type="text" id="authUser" maxlength="20" placeholder="Никнейм (латиница, цифры, _)">
+            <input type="password" id="authPass" maxlength="32" placeholder="Пароль (минимум 4 символа)" onkeydown="if(event.key==='Enter') handleAuth('login')">
+            <div class="btn-row">
+                <button type="button" class="btn-sm btn-pub" onclick="handleAuth('login')">Войти</button>
+                <button type="button" class="btn-sm btn-priv" onclick="handleAuth('register')">Регистрация</button>
+                <button type="button" class="btn-sm btn-draft" onclick="closeAuthModal()">Закрыть</button>
+            </div>
+            <p id="authMsg" style="margin-top:12px; font-size:13.5px; font-weight:600;"></p>
+        </div>
+        <div id="profileView" style="display:none;">
+            <h3>Профиль: <span id="profName" style="color:#fff;"></span></h3>
+            <p style="color:#9ea2b0; font-size:14px; margin-bottom:18px;">Ты авторизован! Приватные конфиги доступны только тебе.</p>
+            <div class="btn-row">
+                <button type="button" class="btn-sm btn-draft" onclick="logoutUser()">Выйти</button>
+                <button type="button" class="btn-sm btn-pub" onclick="closeAuthModal()">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+<footer>© 2026 m1shGTA • Официальная страница проекта m1shLauncher</footer>
 <script>
-  const DB_HOST = ["m1shlauncher-default-rtdb", "firebaseio", "com"].join(".");
-  const DB_URL = "https://" + DB_HOST;
+  const DB_URL = "https://" + ["m1shlauncher-default-rtdb", "firebaseio", "com"].join(".");
   const sessionId = "u_" + Math.random().toString(36).slice(2) + Date.now();
-  let currentTab = "public";
-  let publicCache = [];
-  let userPrivateCache = [];
-  let userDraftCache = [];
-  let currentUser = null;
+  let currentTab = "public", publicCache = [], userPrivateCache = [], userDraftCache = [], currentUser = null;
 
   async function sha256(str) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("m1sh_salt_" + str));
@@ -82,394 +161,126 @@
     try {
       const saved = JSON.parse(localStorage.getItem("m1sh_user_session") || "null");
       if (saved && saved.username && saved.passHash && saved.userKey) {
-        const check = await fetch(DB_URL + "/users/" + saved.userKey + ".json");
-        const dbUser = await check.json();
-        if (!dbUser || dbUser.passHash !== saved.passHash) {
-          localStorage.removeItem("m1sh_user_session");
-          return;
-        }
-        currentUser = saved;
-        updateAuthUI();
-        loadUserVault();
+        const res = await fetch(DB_URL + "/users/" + saved.userKey + ".json");
+        const dbUser = await res.json();
+        if (!dbUser || dbUser.passHash !== saved.passHash) { localStorage.removeItem("m1sh_user_session"); return; }
+        currentUser = saved; updateAuthUI(); loadUserVault();
       }
     } catch {}
   }
 
   function updateAuthUI() {
-    const btn = document.getElementById("navAuthBtn");
-    const badge = document.getElementById("accBadge");
-    const authorInput = document.getElementById("cfgAuthor");
+    const btn = document.getElementById("navAuthBtn"), badge = document.getElementById("accBadge"), inp = document.getElementById("cfgAuthor");
     if (currentUser) {
       btn.textContent = "👤 " + currentUser.username;
-      badge.innerHTML = `Вы вошли как <strong style="color:#FFA500;">${escapeHtml(currentUser.username)}</strong> • Приватные конфиги синхронизируются с аккаунтом`;
-      authorInput.value = currentUser.username;
-      authorInput.readOnly = true;
+      badge.innerHTML = `Вы вошли как <strong style="color:#FFA500;">${esc(currentUser.username)}</strong>`;
+      inp.value = currentUser.username; inp.readOnly = true;
     } else {
       btn.textContent = "Войти / Регистрация";
-      badge.textContent = "Войди в аккаунт, чтобы сохранять приватные конфиги и черновики в профиль";
-      authorInput.readOnly = false;
+      badge.textContent = "Войди в аккаунт для облачных приватных конфигов и черновиков";
+      inp.readOnly = false;
     }
   }
 
   function openAuthModal() {
     document.getElementById("authMsg").textContent = "";
-    if (currentUser) {
-      document.getElementById("authFormView").style.display = "none";
-      document.getElementById("profileView").style.display = "block";
-      document.getElementById("profName").textContent = currentUser.username;
-    } else {
-      document.getElementById("authFormView").style.display = "block";
-      document.getElementById("profileView").style.display = "none";
-    }
+    document.getElementById("authFormView").style.display = currentUser ? "none" : "block";
+    document.getElementById("profileView").style.display = currentUser ? "block" : "none";
+    if (currentUser) document.getElementById("profName").textContent = currentUser.username;
     document.getElementById("authModal").classList.add("open");
   }
-
-  function closeAuthModal() {
-    document.getElementById("authModal").classList.remove("open");
-  }
-
-  function logoutUser() {
-    currentUser = null;
-    userPrivateCache = [];
-    userDraftCache = [];
-    localStorage.removeItem("m1sh_user_session");
-    updateAuthUI();
-    closeAuthModal();
-    renderList();
-  }
+  function closeAuthModal() { document.getElementById("authModal").classList.remove("open"); }
+  function logoutUser() { currentUser = null; userPrivateCache = []; userDraftCache = []; localStorage.removeItem("m1sh_user_session"); updateAuthUI(); closeAuthModal(); renderList(); }
 
   async function handleAuth(action) {
-    const rawUser = document.getElementById("authUser").value.trim();
-    const pass = document.getElementById("authPass").value;
-    const msgEl = document.getElementById("authMsg");
-
-    if (!/^[a-zA-Z0-9_]{3,20}$/.test(rawUser)) {
-      msgEl.style.color = "#ff5555";
-      msgEl.textContent = "Ник должен быть от 3 до 20 символов (латинские буквы, цифры или _).";
-      return;
-    }
-    if (pass.length < 4) {
-      msgEl.style.color = "#ff5555";
-      msgEl.textContent = "Пароль должен быть не короче 4 символов.";
-      return;
-    }
-
-    const userKey = rawUser.toLowerCase();
-    const passHash = await sha256(pass);
-    msgEl.style.color = "#FFA500";
-    msgEl.textContent = "Проверка данных...";
-
+    const rawUser = document.getElementById("authUser").value.trim(), pass = document.getElementById("authPass").value, msg = document.getElementById("authMsg");
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(rawUser)) { msg.style.color = "#ff5555"; msg.textContent = "Ник: 3–20 символов (латиница, цифры, _)."; return; }
+    if (pass.length < 4) { msg.style.color = "#ff5555"; msg.textContent = "Пароль: минимум 4 символа."; return; }
+    const userKey = rawUser.toLowerCase(), passHash = await sha256(pass);
+    msg.style.color = "#FFA500"; msg.textContent = "Проверка...";
     try {
-      const res = await fetch(DB_URL + "/users/" + userKey + ".json");
-      const existing = await res.json();
-
+      const res = await fetch(DB_URL + "/users/" + userKey + ".json"), ex = await res.json();
       if (action === "register") {
-        if (existing) {
-          msgEl.style.color = "#ff5555";
-          msgEl.textContent = "Этот ник уже занят! Выбери другой или нажми «Войти».";
-          return;
-        }
-        const userObj = {
-          username: rawUser,
-          passHash: passHash,
-          created: new Date().toLocaleDateString("ru-RU")
-        };
-        await fetch(DB_URL + "/users/" + userKey + ".json", {
-          method: "PUT",
-          body: JSON.stringify(userObj)
-        });
+        if (ex) { msg.style.color = "#ff5555"; msg.textContent = "Ник уже занят!"; return; }
+        await fetch(DB_URL + "/users/" + userKey + ".json", { method: "PUT", body: JSON.stringify({ username: rawUser, passHash, created: new Date().toLocaleDateString("ru-RU") }) });
         currentUser = { username: rawUser, userKey, passHash };
-        localStorage.setItem("m1sh_user_session", JSON.stringify(currentUser));
-        updateAuthUI();
-        await loadUserVault();
-        closeAuthModal();
-        showBot("Аккаунт " + rawUser + " создан! Теперь доступны личные приватные конфиги и черновики.", "#28a745");
       } else {
-        if (!existing || existing.passHash !== passHash) {
-          msgEl.style.color = "#ff5555";
-          msgEl.textContent = "Неверный никнейм или пароль!";
-          return;
-        }
-        currentUser = { username: existing.username, userKey, passHash };
-        localStorage.setItem("m1sh_user_session", JSON.stringify(currentUser));
-        updateAuthUI();
-        await loadUserVault();
-        closeAuthModal();
-        showBot("С возвращением, " + existing.username + "!", "#28a745");
+        if (!ex || ex.passHash !== passHash) { msg.style.color = "#ff5555"; msg.textContent = "Неверный ник или пароль!"; return; }
+        currentUser = { username: ex.username, userKey, passHash };
       }
-    } catch (e) {
-      msgEl.style.color = "#ff5555";
-      msgEl.textContent = "Ошибка соединения: " + e.message;
-    }
+      localStorage.setItem("m1sh_user_session", JSON.stringify(currentUser));
+      updateAuthUI(); await loadUserVault(); closeAuthModal();
+    } catch (e) { msg.style.color = "#ff5555"; msg.textContent = "Ошибка: " + e.message; }
   }
 
-  async function addCounter(field) {
-    try {
-      const r = await fetch(DB_URL + "/stats/" + field + ".json");
-      const cur = (await r.json()) || 0;
-      await fetch(DB_URL + "/stats/" + field + ".json", { method: "PUT", body: JSON.stringify(cur + 1) });
-    } catch {}
-  }
-
-  function pingOnline() {
-    fetch(DB_URL + "/stats/online/" + sessionId + ".json", {
-      method: "PUT", body: JSON.stringify(Date.now()), keepalive: true
-    }).catch(() => {});
-  }
-
-  function leaveOnline() {
-    fetch(DB_URL + "/stats/online/" + sessionId + ".json", { method: "DELETE", keepalive: true }).catch(() => {});
-  }
-
-  pingOnline();
-  setInterval(pingOnline, 8000);
-  window.addEventListener("beforeunload", leaveOnline);
-  window.addEventListener("pagehide", leaveOnline);
-  addCounter("views");
-
-  document.querySelectorAll(".track-dl").forEach(btn => {
-    btn.addEventListener("click", () => addCounter("downloads"));
-  });
-  function defaultTemplate(hex) {
-    return `[Settings]\nAccentColor=${hex}\nCloseOnLaunch=True\nOrder=GTA3,GTAVC,GTASA,GTA4,GTA5\n[Paths]\nGTA3=\nGTAVC=\nGTASA=\nGTA4=\nGTA5=`;
-  }
-  document.getElementById("cfgBody").value = defaultTemplate("#FFA500");
-
+  async function addCounter(f) { try { const r = await fetch(DB_URL + "/stats/" + f + ".json"), c = (await r.json()) || 0; await fetch(DB_URL + "/stats/" + f + ".json", { method: "PUT", body: JSON.stringify(c + 1) }); } catch {} }
+  function pingOnline() { fetch(DB_URL + "/stats/online/" + sessionId + ".json", { method: "PUT", body: JSON.stringify(Date.now()), keepalive: true }).catch(() => {}); }
+  function leaveOnline() { fetch(DB_URL + "/stats/online/" + sessionId + ".json", { method: "DELETE", keepalive: true }).catch(() => {}); }
+  pingOnline(); setInterval(pingOnline, 8000); window.addEventListener("beforeunload", leaveOnline); window.addEventListener("pagehide", leaveOnline); addCounter("views");
+  document.querySelectorAll(".track-dl").forEach(b => b.addEventListener("click", () => addCounter("downloads")));
+  document.getElementById("cfgBody").value = "[Settings]\nAccentColor=#FFA500\nCloseOnLaunch=True\nOrder=GTA3,GTAVC,GTASA,GTA4,GTA5\n[Paths]\nGTA3=\nGTAVC=\nGTASA=\nGTA4=\nGTA5=";
   function syncColorHex() {
-    const hex = document.getElementById("cfgColor").value.toUpperCase();
-    document.getElementById("colorLabel").textContent = hex;
-    let body = document.getElementById("cfgBody").value;
-    if (/AccentColor=#[0-9A-Fa-f]{6}/.test(body)) {
-      document.getElementById("cfgBody").value = body.replace(/AccentColor=#[0-9A-Fa-f]{6}/, "AccentColor=" + hex);
-    }
+    const h = document.getElementById("cfgColor").value.toUpperCase();
+    document.getElementById("colorLabel").textContent = h;
+    document.getElementById("cfgBody").value = document.getElementById("cfgBody").value.replace(/AccentColor=#[0-9A-Fa-f]{6}/, "AccentColor=" + h);
   }
-
   function loadFromFile(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    if (file.size > 8192) {
-      showBot("Бот-модератор: файл слишком большой (максимум 8 КБ).", "#ff5555");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      let text = String(reader.result || "");
-      text = text.replace(/^([A-Za-z0-9_]*path[A-Za-z0-9_]*|GTA3|GTAVC|GTASA|GTA4|GTA5)\s*=\s*[A-Za-z]:\\.*$/gim, "$1=");
-      document.getElementById("cfgBody").value = text.trim();
-      const match = text.match(/#[0-9A-Fa-f]{6}/);
-      if (match) {
-        document.getElementById("cfgColor").value = match[0];
-        document.getElementById("colorLabel").textContent = match[0].toUpperCase();
-      }
-      showBot("Бот-модератор: файл прочитан, личные пути дисков очищены!", "#28a745");
+    const f = e.target.files[0]; if (!f || f.size > 8192) return showBot("Файл слишком большой (макс. 8 КБ).", "#ff5555");
+    const r = new FileReader();
+    r.onload = () => {
+      const t = String(r.result || "").replace(/^([^=\r\n]+)\s*=\s*[A-Za-z]:\\.*$/gm, "$1=");
+      document.getElementById("cfgBody").value = t.trim();
+      showBot("Бот-модератор: файл загружен, пути дисков очищены!", "#28a745");
     };
-    reader.readAsText(file, "UTF-8");
+    r.readAsText(f, "UTF-8");
   }
-
-  function botCheck(title, author, body) {
-    const badWords = ["http://", "https://", "<script", "javascript:", "onerror=", "onload=", "бля", "сук", "хуй", "пизд", "еба"];
-    const combined = (title + " " + author + " " + body).toLowerCase();
-    if (!title || title.length < 2) return "Укажи название конфига (минимум 2 символа).";
-    if (!body || body.length < 10) return "Текст конфига слишком короткий.";
-    if (body.length > 4000) return "Конфиг превышает лимит 4000 символов.";
-    for (const w of badWords) {
-      if (combined.includes(w)) return "Бот-модератор отклонил публикацию: обнаружены ссылки, HTML-теги или запрещённые слова.";
-    }
-    return null;
-  }
-
-  function showBot(msg, color) {
-    const el = document.getElementById("botStatus");
-    el.textContent = msg;
-    el.style.color = color;
+  function showBot(m, c) { const el = document.getElementById("botStatus"); el.textContent = m; el.style.color = c; }
+  function botCheck(t, a, b) {
+    const bad = ["http://", "https://", "<script", "javascript:", "onerror=", "бля", "сук", "хуй", "пизд", "еба"], s = (t + a + b).toLowerCase();
+    if (t.length < 2 || b.length < 10 || b.length > 4000) return "Проверь название (от 2 симв.) и текст (10–4000 симв.).";
+    return bad.some(w => s.includes(w)) ? "Бот-модератор: запрещены ссылки, теги и мат!" : null;
   }
 
   async function saveConfig(mode) {
-    if (!currentUser) {
-      showBot("Сначала войди в аккаунт или зарегистрируйся (кнопка справа сверху)!", "#FFA500");
-      openAuthModal();
-      return;
-    }
-
-    const title = document.getElementById("cfgTitle").value.trim();
-    const author = currentUser.username;
-    const color = document.getElementById("cfgColor").value.toUpperCase();
-    const body = document.getElementById("cfgBody").value.trim();
-
-    if (mode !== "draft") {
-      const err = botCheck(title, author, body);
-      if (err) {
-        showBot(err, "#ff5555");
-        return;
-      }
-    }
-
-    const item = {
-      id: "cfg_" + Date.now(),
-      title: title || "Черновик без названия",
-      author,
-      color,
-      body,
-      date: new Date().toLocaleDateString("ru-RU")
-    };
-
+    if (!currentUser) { showBot("Сначала войди в аккаунт!", "#FFA500"); return openAuthModal(); }
+    const title = document.getElementById("cfgTitle").value.trim(), color = document.getElementById("cfgColor").value.toUpperCase(), body = document.getElementById("cfgBody").value.trim();
+    if (mode !== "draft") { const err = botCheck(title, currentUser.username, body); if (err) return showBot(err, "#ff5555"); }
+    const item = { id: "cfg_" + Date.now(), title: title || "Черновик", author: currentUser.username, color, body, date: new Date().toLocaleDateString("ru-RU") };
     try {
-      if (mode === "draft") {
-        await fetch(`${DB_URL}/vault/${currentUser.userKey}/${currentUser.passHash}/drafts.json`, {
-          method: "POST", body: JSON.stringify(item)
-        });
-        showBot("Черновик сохранён в твой профиль!", "#FFA500");
-        await loadUserVault();
-        switchTab("draft");
-        return;
+      if (mode === "draft" || mode === "private") {
+        const folder = mode === "draft" ? "drafts" : "private";
+        await fetch(`${DB_URL}/vault/${currentUser.userKey}/${currentUser.passHash}/${folder}.json`, { method: "POST", body: JSON.stringify(item) });
+        showBot("Сохранено в твой профиль!", "#28a745"); await loadUserVault(); return switchTab(mode);
       }
-
-      if (mode === "private") {
-        await fetch(`${DB_URL}/vault/${currentUser.userKey}/${currentUser.passHash}/private.json`, {
-          method: "POST", body: JSON.stringify(item)
-        });
-        showBot("Бот-модератор: сохранено в твои приватные конфиги (видны только тебе)!", "#4ea1ff");
-        await loadUserVault();
-        switchTab("private");
-        return;
-      }
-
-      if (mode === "public") {
-        const lastPost = Number(localStorage.getItem("m1sh_last_pub") || 0);
-        if (Date.now() - lastPost < 20000) {
-          showBot("Бот-модератор: подожди 20 секунд перед следующей публикацией.", "#ff5555");
-          return;
-        }
-        showBot("Бот-модератор проверяет и публикует конфиг...", "#FFA500");
-        const res = await fetch(DB_URL + "/configs.json", {
-          method: "POST", body: JSON.stringify(item)
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        localStorage.setItem("m1sh_last_pub", String(Date.now()));
-        showBot("Бот-модератор: конфиг прошёл проверку и опубликован для всех!", "#28a745");
-        await loadPublicConfigs();
-        switchTab("public");
-      }
-    } catch (e) {
-      showBot("Ошибка сохранения: " + e.message, "#ff5555");
-    }
+      if (Date.now() - Number(localStorage.getItem("m1sh_last_pub") || 0) < 20000) return showBot("Подожди 20 сек. перед новой публикацией.", "#ff5555");
+      await fetch(DB_URL + "/configs.json", { method: "POST", body: JSON.stringify(item) });
+      localStorage.setItem("m1sh_last_pub", String(Date.now())); showBot("Опубликовано для всех!", "#28a745"); await loadPublicConfigs(); switchTab("public");
+    } catch (e) { showBot("Ошибка: " + e.message, "#ff5555"); }
   }
 
-  async function loadPublicConfigs() {
-    try {
-      const res = await fetch(DB_URL + "/configs.json");
-      const data = (await res.json()) || {};
-      publicCache = Object.entries(data).map(([fbKey, val]) => ({ ...val, fbKey })).reverse();
-    } catch {
-      publicCache = [];
-    }
-    if (currentTab === "public") renderList();
-  }
-
-  async function loadUserVault() {
-    if (!currentUser) return;
-    try {
-      const res = await fetch(`${DB_URL}/vault/${currentUser.userKey}/${currentUser.passHash}.json`);
-      const data = (await res.json()) || {};
-      userPrivateCache = data.private ? Object.entries(data.private).map(([fbKey, val]) => ({ ...val, fbKey })).reverse() : [];
-      userDraftCache = data.drafts ? Object.entries(data.drafts).map(([fbKey, val]) => ({ ...val, fbKey })).reverse() : [];
-    } catch {
-      userPrivateCache = [];
-      userDraftCache = [];
-    }
-    if (currentTab !== "public") renderList();
-  }
-
-  function switchTab(tab) {
-    currentTab = tab;
-    ["public", "private", "draft"].forEach(t => {
-      document.getElementById("tab-" + t).classList.toggle("active", t === tab);
-    });
-    renderList();
-  }
-
-  function downloadCfg(title, body) {
-    const blob = new Blob([body], { type: "text/plain;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "m1shLauncher.cfg";
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }
-
-  function editDraft(idx) {
-    const item = userDraftCache[idx];
-    if (!item) return;
-    document.getElementById("cfgTitle").value = item.title;
-    document.getElementById("cfgColor").value = item.color || "#FFA500";
-    document.getElementById("colorLabel").textContent = item.color || "#FFA500";
-    document.getElementById("cfgBody").value = item.body;
-    showBot("Черновик загружен в редактор выше — можешь доработать и опубликовать!", "#FFA500");
-    document.getElementById("configs").scrollIntoView({ behavior: "smooth" });
-  }
-
-  async function deleteVaultItem(folder, fbKey) {
-    if (!currentUser) return;
-    await fetch(`${DB_URL}/vault/${currentUser.userKey}/${currentUser.passHash}/${folder}/${fbKey}.json`, {
-      method: "DELETE"
-    });
-    await loadUserVault();
-  }
-
-  function escapeHtml(s) {
-    return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-  }
+  async function loadPublicConfigs() { try { const r = await fetch(DB_URL + "/configs.json"), d = (await r.json()) || {}; publicCache = Object.entries(d).map(([fbKey, v]) => ({ ...v, fbKey })).reverse(); } catch { publicCache = []; } if (currentTab === "public") renderList(); }
+  async function loadUserVault() { if (!currentUser) return; try { const r = await fetch(`${DB_URL}/vault/${currentUser.userKey}/${currentUser.passHash}.json`), d = (await r.json()) || {}; userPrivateCache = d.private ? Object.entries(d.private).map(([fbKey, v]) => ({ ...v, fbKey })).reverse() : []; userDraftCache = d.drafts ? Object.entries(d.drafts).map(([fbKey, v]) => ({ ...v, fbKey })).reverse() : []; } catch {} if (currentTab !== "public") renderList(); }
+  function switchTab(t) { currentTab = t; ["public", "private", "draft"].forEach(x => document.getElementById("tab-" + x).classList.toggle("active", x === t)); renderList(); }
+  function downloadCfg(b) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([b], { type: "text/plain;charset=utf-8" })); a.download = "m1shLauncher.cfg"; a.click(); }
+  function editDraft(i) { const x = userDraftCache[i]; if (!x) return; document.getElementById("cfgTitle").value = x.title; document.getElementById("cfgColor").value = x.color || "#FFA500"; document.getElementById("colorLabel").textContent = x.color || "#FFA500"; document.getElementById("cfgBody").value = x.body; showBot("Черновик загружен в редактор!", "#FFA500"); }
+  async function delVault(f, k) { if (currentUser) { await fetch(`${DB_URL}/vault/${currentUser.userKey}/${currentUser.passHash}/${f}/${k}.json`, { method: "DELETE" }); loadUserVault(); } }
+  function esc(s) { return String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
 
   function renderList() {
     const box = document.getElementById("cfgList");
-
-    if ((currentTab === "private" || currentTab === "draft") && !currentUser) {
-      box.innerHTML = `<div class="card"><p>Войди в свой аккаунт (кнопка справа сверху), чтобы видеть свои приватные конфиги и черновики!</p></div>`;
-      return;
-    }
-
-    let items = [];
-    if (currentTab === "public") items = publicCache;
-    if (currentTab === "private") items = userPrivateCache;
-    if (currentTab === "draft") items = userDraftCache;
-
-    if (!items.length) {
-      box.innerHTML = `<div class="card"><p>В этом разделе пока пусто — создай первый конфиг в мастерской выше!</p></div>`;
-      return;
-    }
-
-    box.innerHTML = items.map((item, idx) => {
-      const safeTitle = escapeHtml(item.title);
-      const safeAuthor = escapeHtml(item.author);
-      const safeColor = /^#[0-9A-Fa-f]{6}$/.test(item.color) ? item.color : "#FFA500";
-      const safeBody = escapeHtml(item.body);
-
-      let actions = `<button type="button" class="btn-sm btn-pub" onclick='downloadCfg(${JSON.stringify(item.title)}, ${JSON.stringify(item.body)})'>Скачать m1shLauncher.cfg</button>`;
-      if (currentTab === "private") {
-        actions += ` <button type="button" class="btn-sm btn-draft" onclick="deleteVaultItem('private', '${item.fbKey}')">Удалить</button>`;
-      }
-      if (currentTab === "draft") {
-        actions = `<button type="button" class="btn-sm btn-pub" onclick="editDraft(${idx})">Открыть в редакторе</button> <button type="button" class="btn-sm btn-draft" onclick="deleteVaultItem('drafts', '${item.fbKey}')">Удалить</button>`;
-      }
-
-      return `
-        <div class="cfg-card">
-          <div>
-            <div class="cfg-head">
-              <span class="swatch" style="background:${safeColor}"></span>
-              <h3 style="margin:0;">${safeTitle}</h3>
-            </div>
-            <div class="cfg-meta">Автор: ${safeAuthor} • ${escapeHtml(item.date || "")}</div>
-            <div class="cfg-preview">${safeBody}</div>
-          </div>
-          <div class="btn-row">${actions}</div>
-        </div>`;
+    if (currentTab !== "public" && !currentUser) { box.innerHTML = `<div class="card"><p>Войди в аккаунт, чтобы видеть приватные конфиги и черновики!</p></div>`; return; }
+    const items = currentTab === "public" ? publicCache : (currentTab === "private" ? userPrivateCache : userDraftCache);
+    if (!items.length) { box.innerHTML = `<div class="card"><p>В этом разделе пока пусто!</p></div>`; return; }
+    box.innerHTML = items.map((x, i) => {
+      const col = /^#[0-9A-Fa-f]{6}$/.test(x.color) ? x.color : "#FFA500";
+      let act = `<button type="button" class="btn-sm btn-pub" onclick='downloadCfg(${JSON.stringify(x.body)})'>Скачать m1shLauncher.cfg</button>`;
+      if (currentTab === "private") act += ` <button type="button" class="btn-sm btn-draft" onclick="delVault('private','${x.fbKey}')">Удалить</button>`;
+      if (currentTab === "draft") act = `<button type="button" class="btn-sm btn-pub" onclick="editDraft(${i})">В редактор</button> <button type="button" class="btn-sm btn-draft" onclick="delVault('drafts','${x.fbKey}')">Удалить</button>`;
+      return `<div class="cfg-card"><div><div class="cfg-head"><span class="swatch" style="background:${col}"></span><h3 style="margin:0;">${esc(x.title)}</h3></div><div class="cfg-meta">Автор: ${esc(x.author)} • ${esc(x.date || "")}</div><div class="cfg-preview">${esc(x.body)}</div></div><div class="btn-row">${act}</div></div>`;
     }).join("");
   }
 
-  initSession();
-  loadPublicConfigs();
+  initSession(); loadPublicConfigs();
 </script>
-
 </body>
 </html>
