@@ -16,7 +16,7 @@
         nav a:hover { color: #FFA500; }
         .auth-pill { background: #262834; border: 1px solid #3a3d4f; color: #fff; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; }
         .auth-pill:hover { border-color: #FFA500; color: #FFA500; }
-        .hero { text-align: center; padding: 80px 8% 60px; background: radial-gradient(circle at top, #1f222e 0%, #121216 70%); }
+        .hero { text-align: center; padding: 70px 8% 60px; background: radial-gradient(circle at top, #1f222e 0%, #121216 70%); }
         .hero h1 { font-size: 44px; margin-bottom: 15px; }
         .hero h1 span { color: #FFA500; }
         .hero p { font-size: 18px; color: #b0b3c0; max-width: 680px; margin: 0 auto 34px; }
@@ -24,6 +24,8 @@
         .btn-download:hover { background: #ffb732; transform: translateY(-2px); }
         .smartscreen-note { max-width: 580px; margin: 20px auto 0; padding: 12px 18px; background: rgba(255, 165, 0, 0.08); border: 1px solid rgba(255, 165, 0, 0.25); border-radius: 8px; color: #cfd2dc; font-size: 13.5px; }
         .smartscreen-note strong { color: #FFA500; }
+        .preview-wrap { max-width: 780px; margin: 38px auto 0; border-radius: 16px; padding: 10px; background: linear-gradient(145deg, #252836, #181920); border: 1px solid #323548; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(255, 165, 0, 0.12); }
+        .preview-wrap img { width: 100%; height: auto; display: block; border-radius: 10px; }
         section { padding: 50px 8%; }
         h2 { font-size: 30px; margin-bottom: 24px; color: #FFA500; }
         .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
@@ -60,122 +62,70 @@
         footer { text-align: center; padding: 30px; background: #181920; color: #777b8c; font-size: 14px; border-top: 1px solid #282a36; margin-top: 40px; }
     </style>
 </head>
-<body>
-
-<header>
-    <div class="logo">m1shLAUNCHER <span>by m1shGTA</span></div>
-    <nav>
-        <a href="#features">Возможности</a>
-        <a href="#configs">Конфиги</a>
-        <a href="m1shLauncher_Setup.exe" class="track-dl" download>Скачать</a>
-        <button type="button" class="auth-pill" id="navAuthBtn" onclick="openAuthModal()">Войти / Регистрация</button>
-    </nav>
-</header>
-
-<div class="hero">
-    <h1>Все части <span>Grand Theft Auto</span> в одном лаунчере</h1>
-    <p>Лёгкий, быстрый и настраиваемый лаунчер на C# для запуска GTA III, Vice City, San Andreas, GTA IV и GTA V с умным автопоиском игр и RGB-настройкой интерфейса.</p>
-    <a href="m1shLauncher_Setup.exe" class="btn-download track-dl" download>Скачать m1shLauncher (Setup)</a>
-    <div class="smartscreen-note">
-        <strong>Примечание:</strong> так как лаунчер новый и не имеет платной цифровой подписи Microsoft, при первом запуске Windows SmartScreen может показать предупреждение — нажмите <strong>«Подробнее» → «Выполнить в любом случае»</strong>.
-    </div>
-</div>
-
-<section id="features">
-    <h2>Возможности лаунчера</h2>
-    <div class="grid">
-        <div class="card">
-            <span class="tag">Автопоиск</span>
-            <h3>Умное сканирование дисков</h3>
-            <p>Сам находит установленные GTA III, Vice City, San Andreas, GTA IV и GTA V на всех дисках ПК и сохраняет пути.</p>
-        </div>
-        <div class="card">
-            <span class="tag">Кастомизация</span>
-            <h3>RGB-круг цвета и сортировка</h3>
-            <p>Выбирай любой оттенок оформления через встроенный цветовой круг и меняй порядок игр в списке под себя.</p>
-        </div>
-        <div class="card">
-            <span class="tag">Оптимизация</span>
-            <h3>Мгновенный запуск без лагов</h3>
-            <p>Написан на чистом C# (.NET) без лишней нагрузки на систему — идеально для слабых ноутбуков и игровых ПК.</p>
-        </div>
-    </div>
-</section>
-
-<section id="configs">
-    <h2>Мастерская конфигов (m1shLauncher.cfg)</h2>
-
-    <div class="cfg-studio">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-            <h3 style="color:#fff;">Создать или загрузить свой конфиг</h3>
-            <span id="accBadge" style="font-size:13px; color:#9ea2b0;">Войди в аккаунт, чтобы сохранять приватные конфиги и черновики в профиль</span>
-        </div>
-
-        <div class="cfg-row">
-            <input type="text" id="cfgTitle" maxlength="36" placeholder="Название конфига (например: Vice Neon)">
-            <input type="text" id="cfgAuthor" maxlength="24" placeholder="Автор (подставится из аккаунта)">
-            <div class="color-pick-wrap">
-                <input type="color" id="cfgColor" value="#FFA500" oninput="syncColorHex()">
-                <span style="font-size:14px; color:#cfd2dc;">Цвет темы: <strong id="colorLabel">#FFA500</strong></span>
-            </div>
-        </div>
-
-        <div style="margin-bottom:10px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
-            <label class="btn-sm btn-draft" style="display:inline-block;">
-                Загрузить файл m1shLauncher.cfg с ПК
-                <input type="file" id="fileInput" accept=".cfg,.ini,.txt" style="display:none;" onchange="loadFromFile(event)">
-            </label>
-            <span style="font-size:13px; color:#8c90a0;">Локальные пути к дискам очищаются автоматически для безопасности</span>
-        </div>
-
-        <textarea id="cfgBody" placeholder="Вставь содержимое m1shLauncher.cfg или загрузи файл кнопкой выше..."></textarea>
-
-        <div class="btn-row">
-            <button type="button" class="btn-sm btn-pub" onclick="saveConfig('public')">Опубликовать для всех</button>
-            <button type="button" class="btn-sm btn-priv" onclick="saveConfig('private')">В приватные (только в мой аккаунт)</button>
-            <button type="button" class="btn-sm btn-draft" onclick="saveConfig('draft')">В черновики</button>
-        </div>
-        <div id="botStatus" class="bot-msg"></div>
-    </div>
-
-    <div class="tabs">
-        <button type="button" class="tab-btn active" id="tab-public" onclick="switchTab('public')">Публичные конфиги</button>
-        <button type="button" class="tab-btn" id="tab-private" onclick="switchTab('private')">Мои приватные (только у меня)</button>
-        <button type="button" class="tab-btn" id="tab-draft" onclick="switchTab('draft')">Черновики</button>
-    </div>
-
-    <div class="grid" id="cfgList"></div>
-</section>
-
-<div class="modal-bg" id="authModal" onclick="if(event.target===this) closeAuthModal()">
-    <div class="modal-card">
-        <div id="authFormView">
-            <h3>Аккаунт m1shLauncher</h3>
-            <p style="color:#9ea2b0; font-size:13.5px; margin-bottom:16px;">Приватные конфиги и черновики сохраняются в твоём личном профиле.</p>
-            <input type="text" id="authUser" maxlength="20" placeholder="Никнейм (латиница, цифры, _)">
-            <input type="password" id="authPass" maxlength="32" placeholder="Пароль (минимум 4 символа)" onkeydown="if(event.key==='Enter') handleAuth('login')">
-            <div class="btn-row">
-                <button type="button" class="btn-sm btn-pub" onclick="handleAuth('login')">Войти</button>
-                <button type="button" class="btn-sm btn-priv" onclick="handleAuth('register')">Создать аккаунт</button>
-                <button type="button" class="btn-sm btn-draft" onclick="closeAuthModal()">Закрыть</button>
-            </div>
-            <p id="authMsg" style="margin-top:12px; font-size:13.5px; font-weight:600;"></p>
-        </div>
-
-        <div id="profileView" style="display:none;">
-            <h3>Профиль: <span id="profName" style="color:#fff;"></span></h3>
-            <p style="color:#9ea2b0; font-size:14px; margin-bottom:18px;">Ты авторизован! Твои приватные конфиги и черновики доступны только тебе с любого устройства.</p>
-            <div class="btn-row">
-                <button type="button" class="btn-sm btn-draft" onclick="logoutUser()">Выйти из аккаунта</button>
-                <button type="button" class="btn-sm btn-pub" onclick="closeAuthModal()">Закрыть</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<footer>
-    © 2026 m1shGTA • Официальная страница проекта m1shLauncher
-</footer>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>m1shLauncher by m1shGTA</title>
+    <link rel="icon" href="icon.png" type="image/png">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: #121216; color: #ffffff; line-height: 1.6; }
+        header { background: #181920; padding: 18px 8%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #282a36; position: sticky; top: 0; z-index: 20; flex-wrap: wrap; gap: 12px; }
+        .logo { font-size: 26px; font-weight: 800; color: #FFA500; letter-spacing: 1px; }
+        .logo span { color: #ffffff; font-size: 14px; font-weight: 400; margin-left: 8px; opacity: 0.7; }
+        nav { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+        nav a { color: #cccccc; text-decoration: none; font-weight: 600; transition: 0.2s; }
+        nav a:hover { color: #FFA500; }
+        .auth-pill { background: #262834; border: 1px solid #3a3d4f; color: #fff; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; }
+        .auth-pill:hover { border-color: #FFA500; color: #FFA500; }
+        .hero { text-align: center; padding: 70px 8% 60px; background: radial-gradient(circle at top, #1f222e 0%, #121216 70%); }
+        .hero h1 { font-size: 44px; margin-bottom: 15px; }
+        .hero h1 span { color: #FFA500; }
+        .hero p { font-size: 18px; color: #b0b3c0; max-width: 680px; margin: 0 auto 34px; }
+        .btn-download { display: inline-block; background: #FFA500; color: #000000; font-size: 18px; font-weight: 700; padding: 15px 40px; border-radius: 10px; text-decoration: none; box-shadow: 0 6px 20px rgba(255, 165, 0, 0.3); transition: 0.2s; cursor: pointer; border: none; }
+        .btn-download:hover { background: #ffb732; transform: translateY(-2px); }
+        .smartscreen-note { max-width: 580px; margin: 20px auto 0; padding: 12px 18px; background: rgba(255, 165, 0, 0.08); border: 1px solid rgba(255, 165, 0, 0.25); border-radius: 8px; color: #cfd2dc; font-size: 13.5px; }
+        .smartscreen-note strong { color: #FFA500; }
+        .preview-wrap { max-width: 780px; margin: 38px auto 0; border-radius: 16px; padding: 10px; background: linear-gradient(145deg, #252836, #181920); border: 1px solid #323548; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 30px rgba(255, 165, 0, 0.12); }
+        .preview-wrap img { width: 100%; height: auto; display: block; border-radius: 10px; }
+        section { padding: 50px 8%; }
+        h2 { font-size: 30px; margin-bottom: 24px; color: #FFA500; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+        .card { background: #1c1d24; padding: 22px; border-radius: 12px; border: 1px solid #2a2c38; }
+        .card h3 { font-size: 19px; margin-bottom: 8px; color: #ffffff; }
+        .card p { color: #aeb2c0; font-size: 14.5px; }
+        .tag { display: inline-block; background: #FFA500; color: #000; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 6px; margin-bottom: 10px; }
+        .cfg-studio { background: #181920; border: 1px solid #2a2c38; border-radius: 14px; padding: 26px; margin-bottom: 32px; }
+        .cfg-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 14px; }
+        input[type="text"], input[type="password"], textarea { width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid #323544; background: #121216; color: #fff; font-size: 14.5px; }
+        textarea { min-height: 110px; font-family: Consolas, monospace; font-size: 13px; resize: vertical; }
+        .color-pick-wrap { display: flex; align-items: center; gap: 12px; background: #121216; border: 1px solid #323544; padding: 8px 14px; border-radius: 8px; }
+        input[type="color"] { width: 38px; height: 32px; border: none; background: none; cursor: pointer; }
+        .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+        .btn-sm { padding: 10px 18px; border-radius: 8px; border: none; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; }
+        .btn-pub { background: #FFA500; color: #000; }
+        .btn-priv { background: #2d6cdf; color: #fff; }
+        .btn-draft { background: #2c2f3d; color: #fff; }
+        .btn-sm:hover { opacity: 0.9; transform: translateY(-1px); }
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { background: #1c1d24; color: #b0b3c0; border: 1px solid #2a2c38; padding: 10px 20px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+        .tab-btn.active { background: #FFA500; color: #000; border-color: #FFA500; }
+        .cfg-card { background: #1c1d24; border: 1px solid #2a2c38; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+        .cfg-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #fff; flex-shrink: 0; }
+        .cfg-meta { font-size: 12.5px; color: #8c90a0; margin-bottom: 10px; }
+        .cfg-preview { background: #121216; padding: 10px; border-radius: 8px; font-family: Consolas, monospace; font-size: 12px; color: #cfd2dc; max-height: 95px; overflow: hidden; margin-bottom: 14px; white-space: pre-wrap; }
+        .bot-msg { margin-top: 12px; font-size: 13.5px; font-weight: 600; }
+        .modal-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.78); display: none; justify-content: center; align-items: center; z-index: 50; padding: 20px; }
+        .modal-bg.open { display: flex; }
+        .modal-card { background: #1c1d24; border: 1px solid #323544; border-radius: 14px; padding: 28px; width: 100%; max-width: 420px; }
+        .modal-card h3 { color: #FFA500; font-size: 22px; margin-bottom: 8px; }
+        .modal-card input { margin-bottom: 12px; }
+        footer { text-align: center; padding: 30px; background: #181920; color: #777b8c; font-size: 14px; border-top: 1px solid #282a36; margin-top: 40px; }
+    </style>
+</head>
 <script>
   const DB_HOST = ["m1shlauncher-default-rtdb", "firebaseio", "com"].join(".");
   const DB_URL = "https://" + DB_HOST;
@@ -191,10 +141,16 @@
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
   }
 
-  function initSession() {
+  async function initSession() {
     try {
       const saved = JSON.parse(localStorage.getItem("m1sh_user_session") || "null");
-      if (saved && saved.username && saved.passHash) {
+      if (saved && saved.username && saved.passHash && saved.userKey) {
+        const check = await fetch(DB_URL + "/users/" + saved.userKey + ".json");
+        const dbUser = await check.json();
+        if (!dbUser || dbUser.passHash !== saved.passHash) {
+          localStorage.removeItem("m1sh_user_session");
+          return;
+        }
         currentUser = saved;
         updateAuthUI();
         loadUserVault();
