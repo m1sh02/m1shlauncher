@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Форум сообщества — m1shLauncher</title>
+    <link rel="icon" href="icon.png" type="image/png">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background: #121216; color: #fff; line-height: 1.5; }
+        header { background: #181920; padding: 18px 8%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #282a36; position: sticky; top: 0; z-index: 20; flex-wrap: wrap; gap: 12px; }
+        .logo { font-size: 24px; font-weight: 800; color: #FFA500; text-decoration: none; }
+        .logo span { color: #fff; font-size: 14px; font-weight: 400; margin-left: 6px; opacity: 0.75; }
+        nav { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+        nav a { color: #ccc; text-decoration: none; font-weight: 600; }
+        nav a:hover { color: #FFA500; }
+        .auth-pill { background: #262834; border: 1px solid #3a3d4f; color: #fff; padding: 8px 16px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; }
+        .auth-pill:hover { border-color: #FFA500; color: #FFA500; }
+        main { max-width: 920px; margin: 36px auto; padding: 0 20px; }
+        h1 { font-size: 32px; color: #FFA500; margin-bottom: 6px; }
+        .sub { color: #9ea2b0; font-size: 14.5px; margin-bottom: 24px; }
+        .card { background: #1c1d24; border: 1px solid #2a2c38; border-radius: 12px; padding: 20px; margin-bottom: 14px; }
+        .row { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin-bottom: 12px; }
+        @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+        input, select, textarea { width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid #323544; background: #121216; color: #fff; font-size: 14.5px; }
+        textarea { min-height: 95px; resize: vertical; margin-bottom: 12px; }
+        button { background: #FFA500; color: #000; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; }
+        button:hover { background: #ffb732; }
+        button.sec { background: #2c2f3d; color: #fff; }
+        button.del { background: #d93838; color: #fff; padding: 6px 12px; font-size: 12.5px; }
+        .topic-item { background: #1c1d24; border: 1px solid #2a2c38; border-radius: 12px; padding: 18px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 14px; cursor: pointer; transition: 0.15s; }
+        .topic-item:hover { border-color: #FFA500; transform: translateY(-1px); }
+        .cat-tag { display: inline-block; background: #2a2d3d; color: #FFA500; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 6px; margin-right: 8px; }
+        .admin-badge { background: rgba(255, 165, 0, 0.15); color: #FFA500; border: 1px solid rgba(255, 165, 0, 0.4); font-size: 11.5px; font-weight: 800; padding: 1px 6px; border-radius: 5px; margin-left: 5px; }
+        .meta { color: #8c90a0; font-size: 13px; margin-top: 6px; }
+        .reply-box { background: #16171d; border-left: 3px solid #FFA500; padding: 14px 16px; border-radius: 8px; margin-bottom: 10px; }
+        .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; justify-content: center; align-items: center; z-index: 50; padding: 20px; }
+        .modal-bg.open { display: flex; }
+        .modal-card { background: #1c1d24; border: 1px solid #323544; border-radius: 14px; padding: 26px; width: 100%; max-width: 400px; }
+        .modal-card input { margin-bottom: 12px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+<header>
+    <a href="index.html" class="logo">m1shLAUNCHER <span>Форум</span></a>
+    <nav>
+        <a href="index.html">Главная</a>
+        <a href="index.html#configs">Конфиги</a>
+        <button type="button" class="auth-pill" id="navAuthBtn" onclick="openAuth()">Войти / Регистрация</button>
+    </nav>
+</header>
+
+<main>
+    <div id="listView">
+        <h1>Форум сообщества m1shGTA</h1>
+        <p class="sub">Обсуждение лаунчера, модов для GTA, багов, идей и разработки VC Day</p>
+
+        <div class="card">
+            <h3 style="margin-bottom:12px;">Создать новую тему</h3>
+            <div class="row">
+                <input type="text" id="tTitle" maxlength="70" placeholder="Заголовок темы (например: Идея для версии 1.4)">
+                <select id="tCat">
+                    <option value="Общее">Общее</option>
+                    <option value="Идеи для m1shLauncher">Идеи для m1shLauncher</option>
+                    <option value="Баги и помощь">Баги и помощь</option>
+                    <option value="Моды для GTA">Моды для GTA</option>
+                    <option value="Разработка VC Day">Разработка VC Day</option>
+                </select>
+            </div>
+            <textarea id="tBody" maxlength="2000" placeholder="Опиши свой вопрос, идею или тему для обсуждения..."></textarea>
+            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                <button type="button" onclick="createTopic()">Опубликовать тему</button>
+                <span id="formMsg" style="font-size:13.5px; font-weight:600;"></span>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin: 20px 0 14px;">
+            <button type="button" class="sec" onclick="setFilter('Все')">Все темы</button>
+            <button type="button" class="sec" onclick="setFilter('Идеи для m1shLauncher')">Идеи</button>
+            <button type="button" class="sec" onclick="setFilter('Баги и помощь')">Помощь</button>
+            <button type="button" class="sec" onclick="setFilter('Моды для GTA')">Моды GTA</button>
+            <button type="button" class="sec" onclick="setFilter('Разработка VC Day')">VC Day</button>
+        </div>
+
+        <div id="topicsContainer"><p style="color:#8c90a0;">Загрузка тем...</p></div>
+    </div>
+
+    <div id="threadView" class="hidden">
+        <button type="button" class="sec" style="margin-bottom:16px;" onclick="backToList()">← Назад ко всем темам</button>
+        <div class="card" id="threadHeader"></div>
+        <h3 style="color:#FFA500; margin: 20px 0 12px;">Ответы в теме</h3>
+        <div id="repliesContainer"></div>
+        <div class="card" style="margin-top:16px;">
+            <textarea id="rBody" maxlength="1500" placeholder="Напиши свой ответ в тему..."></textarea>
+            <div style="display:flex; align-items:center; gap:14px;">
+                <button type="button" onclick="postReply()">Отправить ответ</button>
+                <span id="replyMsg" style="font-size:13.5px; font-weight:600;"></span>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div class="modal-bg" id="authModal" onclick="if(event.target===this) closeAuth()">
+    <div class="modal-card">
+        <div id="authForm">
+            <h3 style="color:#FFA500; margin-bottom:10px;">Вход в профиль</h3>
+            <input type="text" id="aUser" maxlength="20" placeholder="Никнейм (латиница, цифры, _)">
+            <input type="password" id="aPass" maxlength="32" placeholder="Пароль" onkeydown="if(event.key==='Enter') doAuth('login')">
+            <div style="display:flex; gap:8px;">
+                <button type="button" onclick="doAuth('login')">Войти</button>
+                <button type="button" class="sec" onclick="doAuth('register')">Регистрация</button>
+                <button type="button" class="sec" onclick="closeAuth()">Закрыть</button>
+            </div>
+            <p id="aMsg" style="margin-top:10px; font-size:13px; font-weight:600;"></p>
+        </div>
+        <div id="authProf" class="hidden">
+            <h3 style="color:#FFA500; margin-bottom:10px;">Профиль: <span id="pName" style="color:#fff;"></span></h3>
+            <div style="display:flex; gap:8px;">
+                <button type="button" class="sec" onclick="doLogout()">Выйти</button>
+                <button type="button" onclick="closeAuth()">Закрыть</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+  const DB_URL = "https://" + ["m1shlauncher-default-rtdb", "firebaseio", "com"].join(".");
+  const ADMINS = ["m1shgta", "artem_sharov", "demid_kucherevskiy", "maksim_prokofyev"];
+  let currentUser = null, allTopics = [], currentFilter = "Все", activeTopicId = null;
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("m1sh_salt_" + str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  }
+
+  function authorBadge(name) {
+    const isAdm = ADMINS.includes(String(name || "").toLowerCase());
+    return `<strong>${esc(name)}</strong>${isAdm ? '<span class="admin-badge">АДМИН</span>' : ''}`;
+  }
+
+  function isCurrentAdmin() {
+    return currentUser && ADMINS.includes(currentUser.userKey);
+  }
+
+  async function initSession() {
+    try {
+      const saved = JSON.parse(localStorage.getItem("m1sh_user_session") || "null");
+      if (saved && saved.username && saved.passHash && saved.userKey) {
+        const res = await fetch(DB_URL + "/users/" + saved.userKey + ".json");
+        const dbUser = await res.json();
+        if (!dbUser || dbUser.passHash !== saved.passHash) { localStorage.removeItem("m1sh_user_session"); return; }
+        currentUser = saved;
+        updateAuthBtn();
+      }
+    } catch {}
+  }
+
+  function updateAuthBtn() {
+    document.getElementById("navAuthBtn").textContent = currentUser ? ("👤 " + currentUser.username) : "Войти / Регистрация";
+  }
+
+  function openAuth() {
+    document.getElementById("aMsg").textContent = "";
+    document.getElementById("authForm").classList.toggle("hidden", !!currentUser);
+    document.getElementById("authProf").classList.toggle("hidden", !currentUser);
+    if (currentUser) document.getElementById("pName").textContent = currentUser.username;
+    document.getElementById("authModal").classList.add("open");
+  }
+  function closeAuth() { document.getElementById("authModal").classList.remove("open"); }
+  function doLogout() { currentUser = null; localStorage.removeItem("m1sh_user_session"); updateAuthBtn(); closeAuth(); renderTopics(); }
+
+  async function doAuth(act) {
+    const raw = document.getElementById("aUser").value.trim(), pass = document.getElementById("aPass").value, msg = document.getElementById("aMsg");
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(raw) || pass.length < 4) { msg.style.color = "#ff5555"; msg.textContent = "Ник 3–20 симв. (латиница/_), пароль от 4 симв."; return; }
+    const userKey = raw.toLowerCase(), passHash = await sha256(pass);
+    msg.style.color = "#FFA500"; msg.textContent = "Проверка...";
+    const res = await fetch(DB_URL + "/users/" + userKey + ".json"), ex = await res.json();
+    if (act === "register") {
+      if (ex) { msg.style.color = "#ff5555"; msg.textContent = "Ник уже занят!"; return; }
+      await fetch(DB_URL + "/users/" + userKey + ".json", { method: "PUT", body: JSON.stringify({ username: raw, passHash, created: new Date().toLocaleDateString("ru-RU") }) });
+      currentUser = { username: raw, userKey, passHash };
+    } else {
+      if (!ex || ex.passHash !== passHash) { msg.style.color = "#ff5555"; msg.textContent = "Неверный логин или пароль!"; return; }
+      currentUser = { username: ex.username, userKey, passHash };
+    }
+    localStorage.setItem("m1sh_user_session", JSON.stringify(currentUser));
+    updateAuthBtn(); closeAuth(); renderTopics();
+  }
+
+  function cleanCheck(text) {
+    const bad = ["http://", "https://", "<script", "javascript:", "onerror=", "бля", "сук", "хуй", "пизд", "еба"], low = text.toLowerCase();
+    return bad.some(w => low.includes(w)) ? "Бот-модератор: запрещены ссылки, теги и нецензурные слова!" : null;
+  }
+
+  async function loadTopics() {
+    try {
+      const res = await fetch(DB_URL + "/forum.json");
+      const data = (await res.json()) || {};
+      allTopics = Object.entries(data).map(([id, val]) => ({ ...val, id })).reverse();
+      renderTopics();
+      if (activeTopicId) openThread(activeTopicId);
+    } catch {}
+  }
+
+  function setFilter(cat) { currentFilter = cat; renderTopics(); }
+
+  function renderTopics() {
+    const box = document.getElementById("topicsContainer");
+    const list = currentFilter === "Все" ? allTopics : allTopics.filter(t => t.category === currentFilter);
+    if (!list.length) { box.innerHTML = `<div class="card"><p style="color:#8c90a0;">В этом разделе пока нет тем — создай первую!</p></div>`; return; }
+    box.innerHTML = list.map(t => {
+      const repCount = t.replies ? Object.keys(t.replies).length : 0;
+      const delBtn = isCurrentAdmin() ? `<button type="button" class="del" onclick="event.stopPropagation(); deleteTopic('${t.id}')">Удалить</button>` : "";
+      return `
+        <div class="topic-item" onclick="openThread('${t.id}')">
+          <div>
+            <div><span class="cat-tag">${esc(t.category)}</span><strong>${esc(t.title)}</strong></div>
+            <div class="meta">Автор: ${authorBadge(t.author)} • ${esc(t.date)} • Ответов: <strong>${repCount}</strong></div>
+          </div>
+          ${delBtn}
+        </div>`;
+    }).join("");
+  }
+
+  async function createTopic() {
+    const msg = document.getElementById("formMsg");
+    if (!currentUser) { msg.style.color = "#FFA500"; msg.textContent = "Сначала войди в аккаунт!"; return openAuth(); }
+    const title = document.getElementById("tTitle").value.trim(), category = document.getElementById("tCat").value, body = document.getElementById("tBody").value.trim();
+    if (title.length < 3 || body.length < 5) { msg.style.color = "#ff5555"; msg.textContent = "Напиши заголовок (от 3 симв.) и текст темы!"; return; }
+    const err = cleanCheck(title + " " + body);
+    if (err) { msg.style.color = "#ff5555"; msg.textContent = err; return; }
+    if (Date.now() - Number(localStorage.getItem("m1sh_forum_cd") || 0) < 15000) { msg.style.color = "#ff5555"; msg.textContent = "Подожди 15 секунд перед новой темой."; return; }
+
+    await fetch(DB_URL + "/forum.json", {
+      method: "POST",
+      body: JSON.stringify({ title, category, body, author: currentUser.username, date: new Date().toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) })
+    });
+    localStorage.setItem("m1sh_forum_cd", String(Date.now()));
+    document.getElementById("tTitle").value = ""; document.getElementById("tBody").value = "";
+    msg.style.color = "#28a745"; msg.textContent = "Тема опубликована!";
+    loadTopics();
+  }
+
+  function openThread(id) {
+    activeTopicId = id;
+    const t = allTopics.find(x => x.id === id);
+    if (!t) return backToList();
+    document.getElementById("listView").classList.add("hidden");
+    document.getElementById("threadView").classList.remove("hidden");
+    document.getElementById("threadHeader").innerHTML = `
+      <div style="margin-bottom:8px;"><span class="cat-tag">${esc(t.category)}</span> <span class="meta">${authorBadge(t.author)} • ${esc(t.date)}</span></div>
+      <h2 style="color:#fff; margin-bottom:12px;">${esc(t.title)}</h2>
+      <p style="color:#d6d9e4; white-space:pre-wrap;">${esc(t.body)}</p>`;
+    const reps = t.replies ? Object.entries(t.replies) : [];
+    document.getElementById("repliesContainer").innerHTML = reps.length ? reps.map(([rid, r]) => `
+      <div class="reply-box">
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+          <span style="font-size:13.5px;">${authorBadge(r.author)} <span style="color:#8c90a0;">• ${esc(r.date)}</span></span>
+          ${isCurrentAdmin() ? `<button type="button" class="del" onclick="deleteReply('${id}','${rid}')">Удалить</button>` : ""}
+        </div>
+        <div style="color:#e2e5ef; white-space:pre-wrap;">${esc(r.body)}</div>
+      </div>`).join("") : `<p style="color:#8c90a0; font-size:14px;">Ответов пока нет — напиши первым!</p>`;
+  }
+
+  function backToList() { activeTopicId = null; document.getElementById("threadView").classList.add("hidden"); document.getElementById("listView").classList.remove("hidden"); }
+
+  async function postReply() {
+    const msg = document.getElementById("replyMsg");
+    if (!currentUser) { msg.style.color = "#FFA500"; msg.textContent = "Войди в аккаунт, чтобы ответить!"; return openAuth(); }
+    const body = document.getElementById("rBody").value.trim();
+    if (body.length < 2) { msg.style.color = "#ff5555"; msg.textContent = "Напиши текст ответа!"; return; }
+    const err = cleanCheck(body);
+    if (err) { msg.style.color = "#ff5555"; msg.textContent = err; return; }
+    await fetch(`${DB_URL}/forum/${activeTopicId}/replies.json`, {
+      method: "POST",
+      body: JSON.stringify({ author: currentUser.username, body, date: new Date().toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) })
+    });
+    document.getElementById("rBody").value = ""; msg.style.color = "#28a745"; msg.textContent = "Ответ добавлен!";
+    loadTopics();
+  }
+
+  async function deleteTopic(id) { if (confirm("Удалить тему целиком?")) { await fetch(`${DB_URL}/forum/${id}.json`, { method: "DELETE" }); loadTopics(); } }
+  async function deleteReply(tid, rid) { if (confirm("Удалить ответ?")) { await fetch(`${DB_URL}/forum/${tid}/replies/${rid}.json`, { method: "DELETE" }); loadTopics(); } }
+
+  initSession().then(loadTopics);
+</script>
+</body>
+</html>
