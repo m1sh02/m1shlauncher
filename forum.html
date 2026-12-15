@@ -27,6 +27,7 @@
         button { background: #FFA500; color: #000; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; }
         button:hover { background: #ffb732; }
         button.sec { background: #2c2f3d; color: #fff; }
+        button.edit { background: #2d6cdf; color: #fff; padding: 6px 12px; font-size: 12.5px; }
         button.del { background: #d93838; color: #fff; padding: 6px 12px; font-size: 12.5px; }
         .topic-item { background: #1c1d24; border: 1px solid #2a2c38; border-radius: 12px; padding: 18px 20px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 14px; cursor: pointer; transition: 0.15s; }
         .topic-item:hover { border-color: #FFA500; transform: translateY(-1px); }
@@ -59,7 +60,7 @@
         <div class="card">
             <h3 style="margin-bottom:12px;">Создать новую тему</h3>
             <div class="row">
-                <input type="text" id="tTitle" maxlength="70" placeholder="Заголовок темы (например: Идея для версии 1.4)">
+                <input type="text" id="tTitle" maxlength="70" placeholder="Заголовок темы (например: Настройка скругления углов CornerRadius)">
                 <select id="tCat">
                     <option value="Общее">Общее</option>
                     <option value="Идеи для m1shLauncher">Идеи для m1shLauncher</option>
@@ -67,7 +68,7 @@
                     <option value="Моды для GTA">Моды для GTA</option>
                 </select>
             </div>
-            <textarea id="tBody" maxlength="2000" placeholder="Опиши свой вопрос, идею или тему для обсуждения..."></textarea>
+            <textarea id="tBody" maxlength="2000" placeholder="Опиши свой вопрос, гайд или тему для обсуждения..."></textarea>
             <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
                 <button type="button" onclick="createTopic()">Опубликовать тему</button>
                 <span id="formMsg" style="font-size:13.5px; font-weight:600;"></span>
@@ -116,7 +117,7 @@
             <h3 style="color:#FFA500; margin-bottom:10px;">Профиль: <span id="pName" style="color:#fff;"></span></h3>
             <div style="display:flex; gap:8px;">
                 <button type="button" class="sec" onclick="doLogout()">Выйти</button>
-                <button type="button" class="sec" onclick="closeAuth()">Закрыть</button>
+                <button type="button" onclick="closeAuth()">Закрыть</button>
             </div>
         </div>
     </div>
@@ -145,11 +146,16 @@
     return `<strong>${esc(name)}</strong>${isAdm ? '<span class="admin-badge">АДМИН</span>' : ''}`;
   }
 
+  function isAuthor(authorName) {
+    if (!currentUser) return false;
+    const me = String(currentUser.userKey || currentUser.username || "").trim().toLowerCase();
+    return me === String(authorName || "").trim().toLowerCase();
+  }
+
   function canDelete(authorName) {
     if (!currentUser) return false;
     const me = String(currentUser.userKey || currentUser.username || "").trim().toLowerCase();
-    const author = String(authorName || "").trim().toLowerCase();
-    return ADMINS.includes(me) || me === author;
+    return ADMINS.includes(me) || isAuthor(authorName);
   }
 
   async function initSession() {
@@ -221,14 +227,15 @@
     if (!list.length) { box.innerHTML = `<div class="card"><p style="color:#8c90a0;">В этом разделе пока нет тем — создай первую!</p></div>`; return; }
     box.innerHTML = list.map(t => {
       const repCount = t.replies ? Object.keys(t.replies).length : 0;
-      const delBtn = canDelete(t.author) ? `<button type="button" class="del" onclick="event.stopPropagation(); deleteTopic('${t.id}')">Удалить тему</button>` : "";
+      const editBtn = isAuthor(t.author) ? `<button type="button" class="edit" onclick="event.stopPropagation(); openThread('${t.id}', true)">Изменить</button>` : "";
+      const delBtn = canDelete(t.author) ? `<button type="button" class="del" onclick="event.stopPropagation(); deleteTopic('${t.id}')">Удалить</button>` : "";
       return `
         <div class="topic-item" onclick="openThread('${t.id}')">
           <div>
             <div><span class="cat-tag">${esc(t.category)}</span><strong>${esc(t.title)}</strong></div>
-            <div class="meta">Автор: ${authorBadge(t.author)} • ${esc(t.date)} • Ответов: <strong>${repCount}</strong></div>
+            <div class="meta">Автор: ${authorBadge(t.author)} • ${esc(t.date)}${t.edited ? ' • <em>(изменено)</em>' : ''} • Ответов: <strong>${repCount}</strong></div>
           </div>
-          ${delBtn}
+          <div style="display:flex; gap:8px;">${editBtn}${delBtn}</div>
         </div>`;
     }).join("");
   }
@@ -252,29 +259,87 @@
     loadTopics();
   }
 
-  function openThread(id) {
+  function openThread(id, startEdit = false) {
     activeTopicId = id;
     const t = allTopics.find(x => x.id === id);
     if (!t) return backToList();
     document.getElementById("listView").classList.add("hidden");
     document.getElementById("threadView").classList.remove("hidden");
+    const editThreadBtn = isAuthor(t.author) ? `<button type="button" class="edit" onclick="toggleEditTopic('${t.id}')">Изменить</button>` : "";
     const delThreadBtn = canDelete(t.author) ? `<button type="button" class="del" onclick="deleteTopic('${t.id}')">Удалить тему</button>` : "";
+
     document.getElementById("threadHeader").innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <div><span class="cat-tag">${esc(t.category)}</span> <span class="meta">${authorBadge(t.author)} • ${esc(t.date)}</span></div>
-        ${delThreadBtn}
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+        <div><span class="cat-tag">${esc(t.category)}</span> <span class="meta">${authorBadge(t.author)} • ${esc(t.date)}${t.edited ? ' • <em>(изменено)</em>' : ''}</span></div>
+        <div style="display:flex; gap:8px;">${editThreadBtn}${delThreadBtn}</div>
       </div>
-      <h2 style="color:#fff; margin-bottom:12px;">${esc(t.title)}</h2>
-      <p style="color:#d6d9e4; white-space:pre-wrap;">${esc(t.body)}</p>`;
+      <div id="topicReadBox">
+        <h2 style="color:#fff; margin-bottom:12px;">${esc(t.title)}</h2>
+        <p style="color:#d6d9e4; white-space:pre-wrap;">${esc(t.body)}</p>
+      </div>
+      <div id="topicEditBox" class="hidden">
+        <input type="text" id="editTopicTitle" maxlength="70" value="${esc(t.title)}" style="margin-bottom:10px;">
+        <textarea id="editTopicBody" maxlength="2000">${esc(t.body)}</textarea>
+        <div style="display:flex; gap:8px;">
+          <button type="button" onclick="saveTopicEdit('${t.id}')">Сохранить изменения</button>
+          <button type="button" class="sec" onclick="toggleEditTopic('${t.id}')">Отмена</button>
+        </div>
+      </div>`;
+    if (startEdit && isAuthor(t.author)) toggleEditTopic(t.id);
+
     const reps = t.replies ? Object.entries(t.replies) : [];
     document.getElementById("repliesContainer").innerHTML = reps.length ? reps.map(([rid, r]) => `
       <div class="reply-box">
-        <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
-          <span style="font-size:13.5px;">${authorBadge(r.author)} <span style="color:#8c90a0;">• ${esc(r.date)}</span></span>
-          ${canDelete(r.author) ? `<button type="button" class="del" onclick="deleteReply('${id}','${rid}')">Удалить</button>` : ""}
+        <div style="display:flex; justify-content:space-between; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+          <span style="font-size:13.5px;">${authorBadge(r.author)} <span style="color:#8c90a0;">• ${esc(r.date)}${r.edited ? ' • <em>(изменено)</em>' : ''}</span></span>
+          <div style="display:flex; gap:6px;">
+            ${isAuthor(r.author) ? `<button type="button" class="edit" onclick="toggleEditReply('${rid}')">Изменить</button>` : ""}
+            ${canDelete(r.author) ? `<button type="button" class="del" onclick="deleteReply('${id}','${rid}')">Удалить</button>` : ""}
+          </div>
         </div>
-        <div style="color:#e2e5ef; white-space:pre-wrap;">${esc(r.body)}</div>
+        <div id="repRead_${rid}" style="color:#e2e5ef; white-space:pre-wrap;">${esc(r.body)}</div>
+        <div id="repEdit_${rid}" class="hidden">
+          <textarea id="repInput_${rid}" maxlength="1500">${esc(r.body)}</textarea>
+          <div style="display:flex; gap:8px;">
+            <button type="button" onclick="saveReplyEdit('${id}','${rid}')">Сохранить</button>
+            <button type="button" class="sec" onclick="toggleEditReply('${rid}')">Отмена</button>
+          </div>
+        </div>
       </div>`).join("") : `<p style="color:#8c90a0; font-size:14px;">Ответов пока нет — напиши первым!</p>`;
+  }
+
+  function toggleEditTopic() {
+    document.getElementById("topicReadBox").classList.toggle("hidden");
+    document.getElementById("topicEditBox").classList.toggle("hidden");
+  }
+
+  async function saveTopicEdit(id) {
+    const t = allTopics.find(x => x.id === id);
+    if (!t || !isAuthor(t.author)) return;
+    const newTitle = document.getElementById("editTopicTitle").value.trim();
+    const newBody = document.getElementById("editTopicBody").value.trim();
+    if (newTitle.length < 3 || newBody.length < 5) return alert("Заголовок от 3 симв., текст от 5 симв.!");
+    const err = cleanCheck(newTitle + " " + newBody);
+    if (err) return alert(err);
+    await fetch(`${DB_URL}/forum/${id}.json`, { method: "PATCH", body: JSON.stringify({ title: newTitle, body: newBody, edited: true }) });
+    loadTopics();
+  }
+
+  function toggleEditReply(rid) {
+    document.getElementById("repRead_" + rid).classList.toggle("hidden");
+    document.getElementById("repEdit_" + rid).classList.toggle("hidden");
+  }
+
+  async function saveReplyEdit(tid, rid) {
+    const t = allTopics.find(x => x.id === tid);
+    const r = t && t.replies && t.replies[rid];
+    if (!r || !isAuthor(r.author)) return;
+    const newBody = document.getElementById("repInput_" + rid).value.trim();
+    if (newBody.length < 2) return alert("Напиши текст ответа!");
+    const err = cleanCheck(newBody);
+    if (err) return alert(err);
+    await fetch(`${DB_URL}/forum/${tid}/replies/${rid}.json`, { method: "PATCH", body: JSON.stringify({ body: newBody, edited: true }) });
+    loadTopics();
   }
 
   function backToList() { activeTopicId = null; document.getElementById("threadView").classList.add("hidden"); document.getElementById("listView").classList.remove("hidden"); }
