@@ -124,13 +124,13 @@
 <script>
   const DB_URL = "https://" + ["m1shlauncher-default-rtdb", "firebaseio", "com"].join(".");
   const ADMINS = ["m1shgta", "artem_sharov", "demid_kucherevskiy", "maksim_prokofyev"];
+  const sessionId = "f_" + Math.random().toString(36).slice(2) + Date.now();
   let currentUser = null, allTopics = [], currentFilter = "Все", activeTopicId = null;
-    const sessionId = "f_" + Math.random().toString(36).slice(2) + Date.now();
+
   function pingOnline() { fetch(DB_URL + "/stats/online/" + sessionId + ".json", { method: "PUT", body: JSON.stringify(Date.now()) }).catch(() => {}); }
   function leaveOnline() { fetch(DB_URL + "/stats/online/" + sessionId + ".json", { method: "DELETE", keepalive: true }).catch(() => {}); }
-  pingOnline(); setInterval(pingOnline, 8000); window.addEventListener("beforeunload", leaveOnline); window.addEventListener("pagehide", leaveOnline);
+  pingOnline(); setInterval(pingOnline, 8000); window.addEventListener("beforeunload", leaveOnline);
 
-    
   async function sha256(str) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("m1sh_salt_" + str));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -145,18 +145,23 @@
     return `<strong>${esc(name)}</strong>${isAdm ? '<span class="admin-badge">АДМИН</span>' : ''}`;
   }
 
-  function isCurrentAdmin() {
-    return currentUser && ADMINS.includes(currentUser.userKey);
+  function canDelete(authorName) {
+    if (!currentUser) return false;
+    const me = String(currentUser.userKey || currentUser.username || "").trim().toLowerCase();
+    const author = String(authorName || "").trim().toLowerCase();
+    return ADMINS.includes(me) || me === author;
   }
 
   async function initSession() {
     try {
       const saved = JSON.parse(localStorage.getItem("m1sh_user_session") || "null");
-      if (saved && saved.username && saved.passHash && saved.userKey) {
-        const res = await fetch(DB_URL + "/users/" + saved.userKey + ".json");
+      if (saved && saved.username && saved.passHash) {
+        const uKey = (saved.userKey || saved.username).toLowerCase();
+        const res = await fetch(DB_URL + "/users/" + uKey + ".json");
         const dbUser = await res.json();
         if (!dbUser || dbUser.passHash !== saved.passHash) { localStorage.removeItem("m1sh_user_session"); return; }
-        currentUser = saved;
+        currentUser = { username: dbUser.username, userKey: uKey, passHash: saved.passHash };
+        localStorage.setItem("m1sh_user_session", JSON.stringify(currentUser));
         updateAuthBtn();
       }
     } catch {}
@@ -174,7 +179,7 @@
     document.getElementById("authModal").classList.add("open");
   }
   function closeAuth() { document.getElementById("authModal").classList.remove("open"); }
-  function doLogout() { currentUser = null; localStorage.removeItem("m1sh_user_session"); updateAuthBtn(); closeAuth(); renderTopics(); }
+  function doLogout() { currentUser = null; localStorage.removeItem("m1sh_user_session"); updateAuthBtn(); closeAuth(); renderTopics(); if (activeTopicId) openThread(activeTopicId); }
 
   async function doAuth(act) {
     const raw = document.getElementById("aUser").value.trim(), pass = document.getElementById("aPass").value, msg = document.getElementById("aMsg");
@@ -191,9 +196,8 @@
       currentUser = { username: ex.username, userKey, passHash };
     }
     localStorage.setItem("m1sh_user_session", JSON.stringify(currentUser));
-    updateAuthBtn(); closeAuth(); renderTopics();
+    updateAuthBtn(); closeAuth(); renderTopics(); if (activeTopicId) openThread(activeTopicId);
   }
-
   function cleanCheck(text) {
     const bad = ["http://", "https://", "<script", "javascript:", "onerror=", "бля", "сук", "хуй", "пизд", "еба"], low = text.toLowerCase();
     return bad.some(w => low.includes(w)) ? "Бот-модератор: запрещены ссылки, теги и нецензурные слова!" : null;
@@ -217,7 +221,7 @@
     if (!list.length) { box.innerHTML = `<div class="card"><p style="color:#8c90a0;">В этом разделе пока нет тем — создай первую!</p></div>`; return; }
     box.innerHTML = list.map(t => {
       const repCount = t.replies ? Object.keys(t.replies).length : 0;
-      const delBtn = isCurrentAdmin() ? `<button type="button" class="del" onclick="event.stopPropagation(); deleteTopic('${t.id}')">Удалить</button>` : "";
+      const delBtn = canDelete(t.author) ? `<button type="button" class="del" onclick="event.stopPropagation(); deleteTopic('${t.id}')">Удалить тему</button>` : "";
       return `
         <div class="topic-item" onclick="openThread('${t.id}')">
           <div>
@@ -254,8 +258,12 @@
     if (!t) return backToList();
     document.getElementById("listView").classList.add("hidden");
     document.getElementById("threadView").classList.remove("hidden");
+    const delThreadBtn = canDelete(t.author) ? `<button type="button" class="del" onclick="deleteTopic('${t.id}')">Удалить тему</button>` : "";
     document.getElementById("threadHeader").innerHTML = `
-      <div style="margin-bottom:8px;"><span class="cat-tag">${esc(t.category)}</span> <span class="meta">${authorBadge(t.author)} • ${esc(t.date)}</span></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <div><span class="cat-tag">${esc(t.category)}</span> <span class="meta">${authorBadge(t.author)} • ${esc(t.date)}</span></div>
+        ${delThreadBtn}
+      </div>
       <h2 style="color:#fff; margin-bottom:12px;">${esc(t.title)}</h2>
       <p style="color:#d6d9e4; white-space:pre-wrap;">${esc(t.body)}</p>`;
     const reps = t.replies ? Object.entries(t.replies) : [];
@@ -263,7 +271,7 @@
       <div class="reply-box">
         <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
           <span style="font-size:13.5px;">${authorBadge(r.author)} <span style="color:#8c90a0;">• ${esc(r.date)}</span></span>
-          ${isCurrentAdmin() ? `<button type="button" class="del" onclick="deleteReply('${id}','${rid}')">Удалить</button>` : ""}
+          ${canDelete(r.author) ? `<button type="button" class="del" onclick="deleteReply('${id}','${rid}')">Удалить</button>` : ""}
         </div>
         <div style="color:#e2e5ef; white-space:pre-wrap;">${esc(r.body)}</div>
       </div>`).join("") : `<p style="color:#8c90a0; font-size:14px;">Ответов пока нет — напиши первым!</p>`;
@@ -278,6 +286,7 @@
     if (body.length < 2) { msg.style.color = "#ff5555"; msg.textContent = "Напиши текст ответа!"; return; }
     const err = cleanCheck(body);
     if (err) { msg.style.color = "#ff5555"; msg.textContent = err; return; }
+
     await fetch(`${DB_URL}/forum/${activeTopicId}/replies.json`, {
       method: "POST",
       body: JSON.stringify({ author: currentUser.username, body, date: new Date().toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) })
@@ -286,7 +295,13 @@
     loadTopics();
   }
 
-  async function deleteTopic(id) { if (confirm("Удалить тему целиком?")) { await fetch(`${DB_URL}/forum/${id}.json`, { method: "DELETE" }); loadTopics(); } }
+  async function deleteTopic(id) {
+    if (confirm("Удалить тему целиком?")) {
+      await fetch(`${DB_URL}/forum/${id}.json`, { method: "DELETE" });
+      backToList();
+      loadTopics();
+    }
+  }
   async function deleteReply(tid, rid) { if (confirm("Удалить ответ?")) { await fetch(`${DB_URL}/forum/${tid}/replies/${rid}.json`, { method: "DELETE" }); loadTopics(); } }
 
   initSession().then(loadTopics);
