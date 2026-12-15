@@ -213,7 +213,7 @@
   }
 
   async function addCounter(f) { try { const r = await fetch(DB_URL + "/stats/" + f + ".json"), c = (await r.json()) || 0; await fetch(DB_URL + "/stats/" + f + ".json", { method: "PUT", body: JSON.stringify(c + 1) }); } catch {} }
-  function pingOnline() { fetch(DB_URL + "/stats/online/" + sessionId + ".json", { method: "PUT", body: JSON.stringify(Date.now()), keepalive: true }).catch(() => {}); }
+  function pingOnline() { fetch(DB_URL + "/stats/online/" + sessionId + ".json", { method: "PUT", body: JSON.stringify(Date.now()) }).catch(() => {}); }
   function leaveOnline() { fetch(DB_URL + "/stats/online/" + sessionId + ".json", { method: "DELETE", keepalive: true }).catch(() => {}); }
   pingOnline(); setInterval(pingOnline, 8000); window.addEventListener("beforeunload", leaveOnline); window.addEventListener("pagehide", leaveOnline); addCounter("views");
   document.querySelectorAll(".track-dl").forEach(b => b.addEventListener("click", () => addCounter("downloads")));
